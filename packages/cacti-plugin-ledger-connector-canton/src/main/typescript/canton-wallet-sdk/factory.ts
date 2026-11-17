@@ -14,6 +14,7 @@ import {
 import { createSeverityOnlyLogger, SANITIZED_LOG_MESSAGE } from "./logging";
 import { CantonLedgerProvider } from "./ledger-provider";
 import { isPackageVetted } from "./package-vetting";
+import { readCantonUpdates } from "./update-reader";
 
 /** Revokes credentials without retaining the underlying provider after disposal. */
 class RevocableAccessTokenProvider implements ICantonAccessTokenProvider {
@@ -149,6 +150,12 @@ export class CantonWalletSdkFactory implements ICantonWalletSdkFactory {
           isVetted: async (packageId, synchronizerId) => {
             getSdk();
             return isPackageVetted(ledgerProvider, packageId, synchronizerId);
+          },
+        },
+        updates: {
+          read: async (request) => {
+            getSdk();
+            return readCantonUpdates(ledgerProvider, request);
           },
         },
         dispose,
