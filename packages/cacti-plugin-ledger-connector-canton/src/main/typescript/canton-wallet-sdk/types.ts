@@ -78,6 +78,25 @@ export interface ICantonWalletSdk {
   dispose?(): Promise<void>;
   readonly ledger: {
     ledgerEnd(): Promise<number>;
+    /**
+     * DAR uploads. Optional so that SDKs injected through `walletSdkFactory`
+     * without deployment support keep working; deployContract() then fails
+     * with HTTP 501.
+     */
+    readonly dar?: {
+      /**
+       * Uploads a DAR with `POST /v2/packages`. Unless `vetAllPackages` is
+       * true, the SDK skips the upload when the participant already stores
+       * `packageId`. It also treats a same-name-and-version conflict as
+       * success, so callers must confirm vetting with `packages.isVetted()`.
+       */
+      upload(
+        darBytes: Uint8Array,
+        packageId: string,
+        synchronizerId?: string,
+        vetAllPackages?: boolean,
+      ): Promise<void>;
+    };
     readonly internal: {
       submit(request: ICantonSubmitRequest): Promise<{
         updateId: string;
@@ -99,6 +118,15 @@ export interface ICantonWalletSdk {
         ): Promise<ICantonActiveContractEntry[]>;
       };
     };
+  };
+  /** Package vetting; optional for the same reason as `ledger.dar`. */
+  readonly packages?: {
+    /**
+     * Whether this participant has vetted `packageId` now, on
+     * `synchronizerId` when given and otherwise on any of its synchronizers.
+     * The Wallet SDK has no vetting query.
+     */
+    isVetted(packageId: string, synchronizerId?: string): Promise<boolean>;
   };
   readonly party: {
     list(): Promise<string[]>;
