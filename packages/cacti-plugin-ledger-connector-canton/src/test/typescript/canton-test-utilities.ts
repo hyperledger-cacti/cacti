@@ -2,7 +2,9 @@ import http from "http";
 import { AddressInfo } from "net";
 import axios from "axios";
 import express from "express";
+import type { Server as SocketIoServer } from "socket.io";
 import { Servers } from "@hyperledger-cacti/cactus-common";
+import { Constants } from "@hyperledger-cacti/cactus-core-api";
 import { installOpenapiValidationMiddleware } from "@hyperledger-cacti/cactus-core";
 import OAS from "../../main/json/openapi.json";
 import TEST_ASSET_DAR_INFO from "../daml/asset/cacti-canton-test-asset.json";
@@ -58,12 +60,13 @@ export function toAcsEntry(contract: {
  */
 export const ASSET_PACKAGE_ID: string = TEST_ASSET_DAR_INFO.mainPackageId;
 
-/** A Wallet SDK mock with the optional deployment members present. */
+/** A Wallet SDK mock with the optional deployment and update members present. */
 export type CantonSdkMock = ICantonWalletSdk & {
   readonly ledger: ICantonWalletSdk["ledger"] & {
     readonly dar: NonNullable<ICantonWalletSdk["ledger"]["dar"]>;
   };
   readonly packages: NonNullable<ICantonWalletSdk["packages"]>;
+  readonly updates: NonNullable<ICantonWalletSdk["updates"]>;
 };
 
 export function createSdkMock(): CantonSdkMock {
@@ -91,6 +94,9 @@ export function createSdkMock(): CantonSdkMock {
     party: {
       list: jest.fn().mockResolvedValue(["Alice::1220"]),
     },
+    updates: {
+      read: jest.fn().mockResolvedValue([]),
+    },
   };
 }
 
@@ -103,6 +109,7 @@ export function createConnector(
     readonly maxActiveContractLimit?: number;
     readonly maxDarBytes?: number;
     readonly maxConcurrentDeployments?: number;
+    readonly watchBlocksPollIntervalMs?: number;
   } = {},
 ): PluginLedgerConnectorCanton {
   return new PluginLedgerConnectorCanton({
@@ -289,6 +296,8 @@ export async function startConnectorApi(
   options: {
     readonly scopes?: readonly string[];
     readonly jsonBodyLimit?: string;
+    /** Also serves WatchBlocksV1; the caller closes it. */
+    readonly wsApi?: SocketIoServer;
   } = {},
 ): Promise<CantonApiClient> {
   // Stand-in for the API server's JWT verification: it grants the given
@@ -306,7 +315,18 @@ export async function startConnectorApi(
     apiSpec: OAS,
     logLevel: "INFO",
   });
-  await connector.registerWebServices(app);
+  if (options.wsApi) {
+    // Stand-in for the API server's socket.io JWT authorizer, which stores
+    // the verified token as `decodedToken`.
+    options.wsApi.attach(server, { path: Constants.SocketIoConnectionPathV1 });
+    options.wsApi.use((socket, next) => {
+      Object.assign(socket, {
+        decodedToken: { scope: [...(options.scopes ?? CONNECTOR_SCOPES)] },
+      });
+      next();
+    });
+  }
+  await connector.registerWebServices(app, options.wsApi);
   const address = (await Servers.listen({
     hostname: "127.0.0.1",
     port: 0,
