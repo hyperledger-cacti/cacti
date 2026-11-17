@@ -1,9 +1,11 @@
 import http from "http";
 import { AddressInfo } from "net";
+import axios from "axios";
 import express from "express";
 import { Servers } from "@hyperledger-cacti/cactus-common";
 import { installOpenapiValidationMiddleware } from "@hyperledger-cacti/cactus-core";
 import OAS from "../../main/json/openapi.json";
+import TEST_ASSET_DAR_INFO from "../daml/asset/cacti-canton-test-asset.json";
 import {
   CantonApiClient,
   CantonApiClientOptions,
@@ -50,10 +52,27 @@ export function toAcsEntry(contract: {
   };
 }
 
-export function createSdkMock(): ICantonWalletSdk {
+/**
+ * Main package ID of the committed test DAR, written next to it by
+ * `yarn build:test-dar` from `dpm damlc inspect-dar --json`.
+ */
+export const ASSET_PACKAGE_ID: string = TEST_ASSET_DAR_INFO.mainPackageId;
+
+/** A Wallet SDK mock with the optional deployment members present. */
+export type CantonSdkMock = ICantonWalletSdk & {
+  readonly ledger: ICantonWalletSdk["ledger"] & {
+    readonly dar: NonNullable<ICantonWalletSdk["ledger"]["dar"]>;
+  };
+  readonly packages: NonNullable<ICantonWalletSdk["packages"]>;
+};
+
+export function createSdkMock(): CantonSdkMock {
   return {
     ledger: {
       ledgerEnd: jest.fn().mockResolvedValue(10),
+      dar: {
+        upload: jest.fn().mockResolvedValue(undefined),
+      },
       internal: {
         submit: jest.fn().mockResolvedValue({
           updateId: "update-1",
@@ -65,6 +84,9 @@ export function createSdkMock(): ICantonWalletSdk {
           read: jest.fn().mockResolvedValue([]),
         },
       },
+    },
+    packages: {
+      isVetted: jest.fn().mockResolvedValue(true),
     },
     party: {
       list: jest.fn().mockResolvedValue(["Alice::1220"]),
@@ -79,6 +101,8 @@ export function createConnector(
     readonly operationTimeoutMs?: number;
     readonly maxInFlightOperations?: number;
     readonly maxActiveContractLimit?: number;
+    readonly maxDarBytes?: number;
+    readonly maxConcurrentDeployments?: number;
   } = {},
 ): PluginLedgerConnectorCanton {
   return new PluginLedgerConnectorCanton({
@@ -198,6 +222,35 @@ export function ledgerApiUserOf(token: string): string {
   return claims.sub;
 }
 
+interface IUserRightsResponse {
+  readonly rights?: Array<{
+    readonly kind?: {
+      readonly CanActAs?: {
+        readonly value?: { readonly party?: string };
+      };
+    };
+  }>;
+}
+
+/** Returns a party the LocalNet token's Ledger API user can act as. */
+export async function getLocalNetActAsParty(
+  jsonLedgerApiHost: string,
+  token: string,
+): Promise<string> {
+  const userId = ledgerApiUserOf(token);
+  const { data } = await axios.get<IUserRightsResponse>(
+    `${jsonLedgerApiHost}/v2/users/${encodeURIComponent(userId)}/rights`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  const party = data.rights
+    ?.map((right) => right.kind?.CanActAs?.value?.party)
+    .find((candidate): candidate is string => typeof candidate === "string");
+  if (!party) {
+    throw new Error("The LocalNet user has no CanActAs party");
+  }
+  return party;
+}
+
 export function createPingCommand(pingId: string, partyId: string) {
   return {
     CreateCommand: {
@@ -222,22 +275,29 @@ export function invalidateJwt(token: string): string {
   return segments.join(".");
 }
 
+export const CONNECTOR_SCOPES: readonly string[] = [
+  "write:canton-transactions",
+  "read:canton-contracts",
+  "read:canton-parties",
+  "deploy:canton-packages",
+];
+
 export async function startConnectorApi(
   app: express.Express,
   server: http.Server,
   connector: PluginLedgerConnectorCanton,
+  options: {
+    readonly scopes?: readonly string[];
+    readonly jsonBodyLimit?: string;
+  } = {},
 ): Promise<CantonApiClient> {
-  // Stand-in for the API server's JWT verification: it grants every connector
-  // scope to the test request. Ledger authentication is still performed by
-  // the real LocalNet participant using the connector's configured token.
-  app.use(express.json({ limit: "1mb" }));
+  // Stand-in for the API server's JWT verification: it grants the given
+  // connector scopes to the test request. Ledger authentication is still
+  // performed by the real LocalNet participant using the connector's token.
+  app.use(express.json({ limit: options.jsonBodyLimit ?? "1mb" }));
   app.use((req, _res, next) => {
     (req as typeof req & { auth: { scope: string[] } }).auth = {
-      scope: [
-        "write:canton-transactions",
-        "read:canton-contracts",
-        "read:canton-parties",
-      ],
+      scope: [...(options.scopes ?? CONNECTOR_SCOPES)],
     };
     next();
   });

@@ -1,8 +1,10 @@
 import type { Response } from "express";
 import {
   BadRequestError,
+  ConflictError,
   ForbiddenError,
   GatewayTimeoutError,
+  NotImplementedError,
   PayloadTooLargeError,
   ServiceUnavailableError,
 } from "http-errors-enhanced-cjs";
@@ -20,16 +22,20 @@ export interface IHandleCantonEndpointErrorOptions {
 
 type SafeConnectorError =
   | BadRequestError
+  | ConflictError
   | ForbiddenError
   | GatewayTimeoutError
+  | NotImplementedError
   | PayloadTooLargeError
   | ServiceUnavailableError;
 
 function isSafeConnectorError(error: unknown): error is SafeConnectorError {
   return (
     error instanceof BadRequestError ||
+    error instanceof ConflictError ||
     error instanceof ForbiddenError ||
     error instanceof GatewayTimeoutError ||
+    error instanceof NotImplementedError ||
     error instanceof PayloadTooLargeError ||
     error instanceof ServiceUnavailableError
   );
