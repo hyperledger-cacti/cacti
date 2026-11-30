@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796026483514,
+  "lastUpdate": 1796026817025,
   "repoUrl": "https://github.com/hyperledger-cacti/cacti",
   "entries": {
     "Benchmark": [
@@ -1300,6 +1300,35 @@ window.BENCHMARK_DATA = {
             "range": "±1.98%",
             "unit": "ops/sec",
             "extra": "182 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Rafael Belchior",
+            "username": "RafaelAPB",
+            "email": "rafael.belchior@tecnico.ulisboa.pt"
+          },
+          "committer": {
+            "name": "Rafael Belchior",
+            "username": "RafaelAPB",
+            "email": "RafaelAPB@users.noreply.github.com"
+          },
+          "id": "205e291e5fc987a429f1631507d5db8bde94932b",
+          "message": "docs: add cacti whitepaper v2\n\nAdd the Cacti whitepaper v2 under docs/docs/whitepaper/ with\ngenerated diagram assets, a dedicated mkdocs build configuration,\nand npm scripts to serve, build, and regenerate its diagrams.\n\nIncorporates review feedback: nav entries updated to the new\nwhitepaper location, entries for deleted pages dropped, typos\ncorrected, and the Cactus/Weaver CI/CD lineage paragraph reworded.\n\nAssisted-by: anthropic-claude-sonnet-4.6\nAssisted-by: zai:glm-5.3\nSigned-off-by: Rafael Belchior <rafael.belchior@tecnico.ulisboa.pt>\n\nSigned-off-by: Rafael Belchior <RafaelAPB@users.noreply.github.com>",
+          "timestamp": "2026-09-30T17:26:20Z",
+          "url": "https://github.com/hyperledger-cacti/cacti/commit/205e291e5fc987a429f1631507d5db8bde94932b"
+        },
+        "date": 1796026812789,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "plugin-ledger-connector-besu_HTTP_GET_getOpenApiSpecV1",
+            "value": 836,
+            "range": "±3.35%",
+            "unit": "ops/sec",
+            "extra": "180 samples"
           }
         ]
       }
