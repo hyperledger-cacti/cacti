@@ -2,702 +2,750 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/architecture/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cleanup-4025/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/contact-us/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/design-system/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/faqs/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/glossary/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/satp-weaver/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/start-here/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/use-cases/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/vision/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/blog/2021-01-21-cross-chain-asset/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/blog/2021-01-21-emergence-enterprise-interoperability/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/blog/2022-11-07-introducing-hyperledger-cacti/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/blog/2023-10-03-hyperledger-cacti-graduation/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/blog/2026-10-14-documentation-revamp/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/build/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/code-of-conduct/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/contributing/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/examples/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/governance/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/introduction/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/regulatory-and-industry-initiatives-reading-list/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/support/</loc>
-         <lastmod>2026-09-10</lastmod>
-    </url>
-    <url>
-         <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/whitepaper/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/setup/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/developer-guide/architecture/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/developer-guide/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/developer-guide/tutorial/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/plugin-apps/app-patterns/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/plugin-apps/ethereum-browser/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/ledger-browser/plugin-apps/fabric-browser/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-copm-core/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-copm-test/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-ledger-browser/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-consortium-static/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-copm-corda/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-copm-fabric/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-ledger-connector-canton/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-ledger-connector-stellar/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-weaver-driver-fabric/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-api-client/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-cmd-api-server/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-common/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-core-api/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-core/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-bungee-hermes/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-coordinator-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-eth-besu-erc20/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-eth-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-keychain-memory/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-corda/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-ethereum/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-fabric/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-object-store-ipfs/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-persistence-ethereum/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-persistence-fabric/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-api-client/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-cmd-api-server/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-geth-ledger/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-plugin-htlc-eth-besu-erc20/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-plugin-htlc-eth-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-plugin-ledger-connector-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-plugin-ledger-connector-ethereum/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-test-tooling/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-copm-core/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-consortium-static/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-ledger-connector-canton/oapi/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cacti-plugin-ledger-connector-stellar/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-cmd-api-server/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-core-api/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-bungee-hermes/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-coordinator-besu/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-coordinator-besu/docs/flow/htlc-coordinator-alice-flow/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-coordinator-besu/docs/flow/htlc-coordinator-bob-flow/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-eth-besu/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-htlc-eth-besu-erc20/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-keychain-memory/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-besu/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-corda/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-ethereum/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-ledger-connector-fabric/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-object-store-ipfs/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-persistence-ethereum/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-persistence-fabric/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/oapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/api3-adapter-spec/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/configuration/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/database/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/fabric-tests-to-fix/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/operations/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/satp-release-process/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/architecture/satp-hermes/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/concepts/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/concepts/asset-exchange/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/concepts/asset-transfer/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/concepts/connector/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/concepts/data-sharing/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/concepts/identity/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/concepts/relay/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/contributing/asking-a-question/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/contributing/how-to-contribute/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/contributing/reporting-a-bug/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/contributing/requesting-a-change/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/contributing/triage-gate/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/guides/developers/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/guides/development-environment/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/guides/getting-started/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/guides/nix-setup/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/guides/operations/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/guides/upgrading/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/building-api-clients/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/create-new-package/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/git-branch-setup/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/ledger-plugin-testing/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/managing-dependencies/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/testing-guide/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/recipes/vscode-setup/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/best-practices/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/business/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/events/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/github/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/publications/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/specs/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/references/openapi/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/releases/release-v3-announcement/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/satp-hermes/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/satp-hermes/api3-adapter-spec/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/satp-hermes/configuration/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/satp-hermes/database/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/satp-hermes/operations/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/satp-hermes/architecture/satp-hermes/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/design-principles/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/interoperability-modes/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/introduction/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/publications/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/roadmap/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/specifications/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/architecture-and-design/decentralized-identity/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/architecture-and-design/drivers/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/architecture-and-design/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/architecture-and-design/relay/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/architecture-and-design/weaver-dapps/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/deployment-considerations/deployment-patterns/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/deployment-considerations/governance-and-policies/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/deployment-considerations/legal-and-regulation/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/guide/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/enabling-weaver-network/besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/enabling-weaver-network/corda/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/enabling-weaver-network/fabric/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/enabling-weaver-network/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-transfer/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/data-sharing/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-exchange/besu-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-exchange/corda-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-exchange/corda-corda/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-exchange/fabric-besu/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-exchange/fabric-corda/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-exchange/fabric-fabric/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/interop/asset-exchange/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/test-network/advanced-configuration/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/test-network/ledger-initialization/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/test-network/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/test-network/setup-local-docker/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/test-network/setup-local/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/test-network/setup-packages-docker/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/getting-started/test-network/setup-packages/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/security-model/access-control/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/security-model/authentication/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/security-model/end-to-end-security/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/security-model/proofs-and-verification/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/user-stories/financial-markets/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/user-stories/global-trade/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/user-stories/legacy-integration/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/user-stories/overview/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/what-is-interoperability/integration-patterns/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/what-is-interoperability/levels-of-interoperability/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://hyperledger-cacti.github.io/cacti/dev/weaver/what-is-interoperability/understanding-interoperability/</loc>
-         <lastmod>2026-09-10</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/whitepaper/build-whitepaper/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://hyperledger-cacti.github.io/cacti/dev/whitepaper/whitepaper/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
 </urlset>

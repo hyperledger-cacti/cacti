@@ -1,0 +1,405 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>SATP Hermes Plugin API Documentation - v3.0.1</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/><meta name="description" content="Documentation for SATP Hermes Plugin API Documentation"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><link rel="stylesheet" href="assets/custom.css"/><script defer src="assets/main.js"></script><script defer src="assets/custom.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar"><div class="tsd-toolbar-contents container"><a href="index.html" class="title">SATP Hermes Plugin API Documentation - v3.0.1</a><div id="tsd-toolbar-links"><a href="https://github.com/hyperledger-cacti/cacti/tree/main/packages/cactus-plugin-satp-hermes">SATP Protocol</a><a href="https://hyperledger-cacti.github.io/cacti/">Hyperledger Cacti</a><a href="https://github.com/hyperledger-cacti/cacti">GitHub Repository</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/><ul role="listbox" id="tsd-search-results"></ul><div id="tsd-search-status" aria-live="polite" aria-atomic="true"><div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></a></div></header><div class="container container-main"><div class="col-content"><div class="tsd-page-title"><h1>SATP Hermes Plugin API Documentation - v3.0.1</h1></div><div class="tsd-panel tsd-typography"><h1 id="hyperledger-cacticactus-plugin-satp-hermes" class="tsd-anchor-link"><code>@hyperledger-cacti/cactus-plugin-satp-hermes</code><a href="#hyperledger-cacticactus-plugin-satp-hermes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1><h2 id="overview" class="tsd-anchor-link">Overview<a href="#overview" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>The Hyperledger Cacti SATP (Secure Asset Transfer Protocol) Hermes plugin provides a comprehensive implementation of the IETF SATP protocol for secure, atomic cross-chain asset transfers. This plugin enables standardized interoperability between different distributed ledger technologies.</p>
+<p><strong>Target Audience:</strong></p>
+<ul>
+<li>[x] Developers</li>
+<li>[x] Operators</li>
+</ul>
+<h2 id="install" class="tsd-anchor-link">Install<a href="#install" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><pre><code class="sh"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">install</span><span class="hl-1"> </span><span class="hl-2">@hyperledger-cacti/cactus-plugin-satp-hermes</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="api-summary" class="tsd-anchor-link">API Summary<a href="#api-summary" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>The package exports <code>SATPGateway</code>, <code>SATPGatewayConfig</code>, the gateway factory,
+generated API clients, protocol types, cross-chain bridge types, adapter APIs,
+and gateway configuration-loading utilities. See
+<a href="modules/SatpHermesPublicAPI.html"><code>public-api.ts</code></a> for the maintained export
+surface and <a href="media/oapi-api1-bundled.json">the bundled OpenAPI document</a>
+for application-to-gateway request and response schemas.</p>
+<h2 id="key-features" class="tsd-anchor-link">Key Features<a href="#key-features" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><ul>
+<li><strong>Atomic Asset Transfers</strong>: Secure, atomic asset transfers between heterogeneous blockchain networks</li>
+<li><strong>Multi-Ledger Support</strong>: Native support for Hyperledger Fabric, Ethereum/Besu, and extensible architecture for additional ledgers</li>
+<li><strong>Crash Recovery</strong>: Comprehensive crash recovery mechanisms ensuring transaction consistency and fault tolerance</li>
+<li><strong>IETF SATP Compliance</strong>: Implementation of the IETF SATP protocol specification</li>
+<li><strong>Gateway Architecture</strong>: Implements the gateway paradigm as defined in <a href="https://www.sciencedirect.com/science/article/abs/pii/S0167739X21004337">Hermes research paper</a></li>
+<li><strong>Session Management</strong>: Advanced session lifecycle management with persistent logging and state recovery</li>
+<li><strong>Security</strong>: Cryptographic security with digital signatures, proof verification, and secure messaging</li>
+</ul>
+<p>The plugin supports both bidirectional and unidirectional asset transfers with the following capabilities:</p>
+<ul>
+<li>Asset locking and proof generation on source ledger</li>
+<li>Secure proof transmission and verification</li>
+<li>Asset extinguishment on source ledger and regeneration on destination ledger</li>
+<li>Rollback mechanisms for failed transfers</li>
+<li>Comprehensive audit trails and accountability</li>
+</ul>
+<h2 id="table-of-contents" class="tsd-anchor-link">Table of Contents<a href="#table-of-contents" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><ul>
+<li><a href="#hyperledger-cacticactus-plugin-satp-hermes"><code>@hyperledger-cacti/cactus-plugin-satp-hermes</code></a>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#install">Install</a></li>
+<li><a href="#api-summary">API Summary</a></li>
+<li><a href="#key-features">Key Features</a></li>
+<li><a href="#table-of-contents">Table of Contents</a></li>
+<li><a href="#assumptions">Assumptions</a></li>
+<li><a href="#usage">Usage</a>
+<ul>
+<li><a href="#prerequisites">Prerequisites</a></li>
+</ul>
+</li>
+<li><a href="#architecture">Architecture</a>
+<ul>
+<li><a href="#core-components">Core Components</a>
+<ul>
+<li><a href="#gateway-layer">Gateway Layer</a></li>
+<li><a href="#ledger-integration-layer">Ledger Integration Layer</a></li>
+<li><a href="#persistence-layer">Persistence Layer</a></li>
+<li><a href="#security-layer">Security Layer</a></li>
+</ul>
+</li>
+<li><a href="#protocol-flow">Protocol Flow</a></li>
+<li><a href="#asset-identifier-fields-token_id-vs-unique_descriptor">Asset Identifier Fields: <code>token_id</code> vs <code>unique_descriptor</code></a></li>
+<li><a href="#crash-recovery-integration">Crash Recovery Integration</a></li>
+<li><a href="#application-to-gateway-api-api-type-1">Application-to-Gateway API (API Type 1)</a>
+<ul>
+<li><a href="#api-endpoints">API Endpoints</a></li>
+</ul>
+</li>
+<li><a href="#gateway-to-gateway-api-api-type-2">Gateway-to-Gateway API (API Type 2)</a>
+<ul>
+<li><a href="#connection-persistence">Connection Persistence</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#use-case">Use case</a>
+<ul>
+<li><a href="#role-of-crash-recovery-in-satp">Role of Crash Recovery in SATP</a></li>
+<li><a href="#future-work">Future Work</a></li>
+</ul>
+</li>
+<li><a href="#gateway-configuration">Gateway Configuration</a></li>
+<li><a href="#adapter-layer-api-type-3">Adapter Layer (API Type 3)</a></li>
+<li><a href="#containerization">Containerization</a>
+<ul>
+<li><a href="#building-the-container-image-locally">Building the container image locally</a></li>
+<li><a href="#build-the-image">Build the image:</a></li>
+</ul>
+</li>
+<li><a href="#running-local-gateway-with-docker-compose">Running local Gateway with Docker Compose</a></li>
+<li><a href="#testing">Testing</a>
+<ul>
+<li><a href="#running-the-docker-tests-locally">Running the docker tests locally</a></li>
+<li><a href="#continuous-integration">Continuous Integration</a></li>
+</ul>
+</li>
+<li><a href="#contributing">Contributing</a></li>
+<li><a href="#release-process">Release Process</a></li>
+<li><a href="#license">License</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="assumptions" class="tsd-anchor-link">Assumptions<a href="#assumptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>Regarding the crash recovery procedure in place, at the moment we only support crashes of gateways under certain assumptions detailed as follows:</p>
+<ul>
+<li>Gateways crash only after receiving a message (and before sending the next one)</li>
+<li>Gateways crash only after logging to the Log Storage the previously received message</li>
+<li>Gateways never lose their long term keys</li>
+<li>Gateways do not have Byzantine behavior</li>
+<li>Gateways are assumed to always recover from a crash</li>
+</ul>
+<p>We will be working on reducing these assumptions and making the system more resilient to faults.</p>
+<h2 id="usage" class="tsd-anchor-link">Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>Clone the git repository on your local machine. Follow these instructions that will get you a copy of the project up and running on
+your local machine for development and testing purposes.</p>
+<h3 id="prerequisites" class="tsd-anchor-link">Prerequisites<a href="#prerequisites" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>In the root of the project to install the dependencies execute the command:</p>
+<pre><code class="sh"><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">configure</span>
+</code><button type="button">Copy</button></pre>
+
+<p>For Solidity smart contract development (SATP bridge development) install Foundry:</p>
+<pre><code class="sh"><span class="hl-0">curl</span><span class="hl-1"> </span><span class="hl-3">-L</span><span class="hl-1"> </span><span class="hl-2">https://foundry.paradigm.xyz</span><span class="hl-1"> | </span><span class="hl-0">bash</span><br/><span class="hl-0">foundryup</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Know how to use the following plugins of the project:</p>
+<ul>
+<li><a href="https://github.com/hyperledger/cactus/tree/main/packages/cactus-plugin-ledger-connector-fabric">cactus-plugin-ledger-connector-fabric</a></li>
+<li><a href="https://github.com/hyperledger/cactus/tree/main/packages/cactus-plugin-ledger-connector-besu">cactus-plugin-ledger-connector-besu</a></li>
+<li><a href="https://github.com/hyperledger/cactus/tree/main/extensions/cactus-plugin-object-store-ipfs">cactus-plugin-object-store-ipfs</a></li>
+</ul>
+<h2 id="architecture" class="tsd-anchor-link">Architecture<a href="#architecture" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="core-components" class="tsd-anchor-link">Core Components<a href="#core-components" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>The SATP Hermes implementation consists of several key components working together to enable secure cross-chain transfers:</p>
+<h4 id="gateway-layer" class="tsd-anchor-link">Gateway Layer<a href="#gateway-layer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li><strong>Source Gateway</strong>: Manages the asset transfer initiation, asset locking, and proof generation</li>
+<li><strong>Destination Gateway</strong>: Handles transfer validation, asset creation, and completion confirmation</li>
+<li><strong>Protocol Handlers</strong>: Implement SATP protocol stages (0-3) with comprehensive message handling</li>
+<li><strong>Session Management</strong>: Maintains transfer state, handles timeouts, and manages recovery procedures</li>
+</ul>
+<h4 id="ledger-integration-layer" class="tsd-anchor-link">Ledger Integration Layer<a href="#ledger-integration-layer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li><strong>Fabric Connector</strong>: Native Hyperledger Fabric integration with chaincode invocation and event handling</li>
+<li><strong>Besu Connector</strong>: Ethereum/Besu integration with smart contract deployment and interaction</li>
+<li><strong>Extensible Architecture</strong>: Plugin-based design for adding support for additional ledger types</li>
+</ul>
+<h4 id="persistence-layer" class="tsd-anchor-link">Persistence Layer<a href="#persistence-layer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li><strong>Local Database</strong>: SQLite/PostgreSQL support for local session data and logging</li>
+<li><strong>Remote Logging</strong>: Distributed logging with IPFS integration for accountability and auditability</li>
+<li><strong>Session Storage</strong>: Persistent storage of transfer sessions, proofs, and cryptographic signatures</li>
+</ul>
+<h4 id="security-layer" class="tsd-anchor-link">Security Layer<a href="#security-layer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li><strong>Cryptographic Operations</strong>: Digital signatures, hash verification, and proof generation</li>
+<li><strong>Identity Management</strong>: Gateway authentication and authorization</li>
+<li><strong>Secure Messaging</strong>: End-to-end encrypted communication between gateways</li>
+</ul>
+<h3 id="protocol-flow" class="tsd-anchor-link">Protocol Flow<a href="#protocol-flow" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>The SATP protocol operates in four distinct stages:</p>
+<ol>
+<li><strong>Stage 0 (Initialization)</strong>: Session establishment and capability negotiation</li>
+<li><strong>Stage 1 (Transfer Agreement)</strong>: Asset details negotiation and transfer commitment</li>
+<li><strong>Stage 2 (Lock Evidence)</strong>: Asset locking and proof generation/verification</li>
+<li><strong>Stage 3 (Commitment)</strong>: Final asset transfer completion and confirmation</li>
+</ol>
+<p>The SATP protocol follows a standardized sequence of cross-chain asset transfer operations as defined in the <a href="https://datatracker.ietf.org/doc/html/draft-ietf-satp-core-13">IETF SATP v13 specification</a>.</p>
+<h3 id="asset-identifier-fields-token_id-vs-unique_descriptor" class="tsd-anchor-link">Asset Identifier Fields: <code>token_id</code> vs <code>unique_descriptor</code><a href="#asset-identifier-fields-token_id-vs-unique_descriptor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>The <code>Asset</code> message in the SATP protobuf schema exposes two distinct identifiers that serve different purposes. <code>token_id</code> is a <strong>SATP-internal wrapper key</strong> generated by the gateway during Stage 0 (Initialization) and is rewritten as the session progresses; it identifies the asset within the SATP session but has no meaning on either the source or destination chain. <code>unique_descriptor</code>, by contrast, is the <strong>chain-native token type ID</strong> — for ERC-1155 and ERC-6909 contracts this is the uint256 token type identifier that exists on-chain. It is carried as a string to preserve the full 256-bit precision without integer overflow. When implementing adapters or inspecting session state, use <code>token_id</code> to correlate SATP messages and use <code>unique_descriptor</code> to interact with the underlying smart contract.</p>
+<h3 id="crash-recovery-integration" class="tsd-anchor-link">Crash Recovery Integration<a href="#crash-recovery-integration" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>The crash recovery protocol ensures session consistency across all stages of SATP. Each session's state, logs, hashes, timestamps, and signatures are stored and recovered using the following mechanisms:</p>
+<ol>
+<li><strong>Session Logs</strong>: A persistent log storage mechanism ensures crash-resilient state recovery.</li>
+<li><strong>Consistency Checks</strong>: Ensures all messages and actions are consistent across both gateways and the connected ledgers.</li>
+<li><strong>Stage Recovery</strong>: Recovers interrupted sessions by validating logs, hashes, timestamps, and signatures to maintain protocol integrity.</li>
+<li><strong>Rollback Operations</strong>: In the event of a timeout or irrecoverable failure, rollback messages ensure the state reverts back the current stage.</li>
+<li><strong>Logging &amp; Proofs</strong>: The database is leveraged for state consistency and proof accountability across gateways.</li>
+</ol>
+<p>Refer to the <a href="https://datatracker.ietf.org/doc/html/draft-belchior-satp-gateway-recovery">Crash Recovery Sequence</a> for more details.</p>
+<h3 id="application-to-gateway-api-api-type-1" class="tsd-anchor-link">Application-to-Gateway API (API Type 1)<a href="#application-to-gateway-api-api-type-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>The gateway exposes a REST API with the following endpoints:</p>
+<h4 id="api-endpoints" class="tsd-anchor-link">API Endpoints<a href="#api-endpoints" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li>
+<p><strong>Transact</strong></p>
+<ul>
+<li>Triggers a SATP transaction.</li>
+</ul>
+</li>
+<li>
+<p><strong>GetStatus</strong></p>
+<ul>
+<li>Reads status information of a specific SATP session.</li>
+</ul>
+</li>
+<li>
+<p><strong>GetAllSessions</strong></p>
+<ul>
+<li>Retrieves all session IDs known by the bridge.</li>
+</ul>
+</li>
+</ul>
+<h3 id="gateway-to-gateway-api-api-type-2" class="tsd-anchor-link">Gateway-to-Gateway API (API Type 2)<a href="#gateway-to-gateway-api-api-type-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>Gateway-to-gateway communication uses gRPC.</p>
+<p>There are Client and Server GRPC Endpoints for each type of message detailed in the SATP protocol:</p>
+<ul>
+<li>Stage 0:
+<ul>
+<li>NewSessionRequest</li>
+<li>NewSessionResponse</li>
+<li>PreSATPTransferRequest</li>
+<li>PreSATPTransferResponse</li>
+</ul>
+</li>
+<li>Stage 1:
+<ul>
+<li>TransferProposalRequestMessage</li>
+<li>TransferProposalReceiptMessage</li>
+<li>TransferCommenceRequestMessage</li>
+<li>TransferCommenceResponseMessage</li>
+</ul>
+</li>
+<li>Stage 2:
+<ul>
+<li>LockAssertionRequestMessage</li>
+<li>LockAssertionReceiptMessage</li>
+</ul>
+</li>
+<li>Stage 3:
+<ul>
+<li>CommitPreparationRequestMessage</li>
+<li>CommitReadyResponseMessage</li>
+<li>CommitFinalAssertionRequestMessage</li>
+<li>CommitFinalAcknowledgementReceiptResponseMessage</li>
+<li>TransferCompleteRequestMessage</li>
+</ul>
+</li>
+</ul>
+<p>There are also defined the endpoints for the crash recovery procedure (the endpoint to receive the Rollback message is still pending):</p>
+<ul>
+<li>RecoverV1Message</li>
+<li>RecoverUpdateV1Message</li>
+<li>RecoverUpdateAckV1Message</li>
+<li>RecoverSuccessV1Message</li>
+<li>RollbackV1Message</li>
+</ul>
+<h4 id="connection-persistence" class="tsd-anchor-link">Connection Persistence<a href="#connection-persistence" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><p>The connection model between gateways is <strong>persistent per counterparty, not
+per transfer</strong>: the orchestrator creates one <code>GatewayChannel</code> per remote
+gateway and reuses it for every transfer (session) with that gateway. Each
+channel's five stage transports (stage 0–3 + crash recovery) target the same
+<code>host:port</code> and share a pooled keep-alive HTTP agent with TCP probes.</p>
+<p>Because SATP stage gaps — waiting for lock evidence, block confirmations and
+signatures — routinely exceed Node's default 5-second idle timeout (a single
+blockchain transaction leg is assumed to take up to ~2 minutes), both ends
+are configured so a pooled connection survives a full asset transfer:</p>
+<ul>
+<li><strong>Server</strong>: the gateway (GOL) HTTP(S) server keeps idle keep-alive
+connections open for <code>DEFAULT_KEEP_ALIVE_TIMEOUT_MS</code> (5 minutes) instead of
+Node's 5-second default, with <code>headersTimeout</code> raised accordingly.</li>
+<li><strong>Client</strong>: every counterparty channel pools its transports on a dedicated
+keep-alive agent (<code>keepAliveMsecs</code> = 15s TCP probes) so intermediate
+NATs/proxies do not drop the sockets during long stage gaps.</li>
+</ul>
+<p>This matters most when measuring transport cost: without it, every stage
+message pays a fresh TCP + TLS handshake, which attributes the (expensive,
+especially with PQC/ML-DSA certificates) handshake cost to every transfer
+instead of amortizing it across the gateway relationship. Future work for
+even stronger persistence: TLS 1.3 session-resumption tickets (skip the full
+handshake even after a dropped connection) and HTTP/2 transports (a single
+multiplexed connection per counterparty).</p>
+<h2 id="use-case" class="tsd-anchor-link">Use case<a href="#use-case" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>Alice and Bob, in blockchains A and B, respectively, want to make a transfer of an asset from one to the other. Gateway A represents the gateway connected to Alice's blockchain. Gateway B represents the gateway connected to Bob's blockchain. Alice and Bob will run SATP, which will execute the transfer of the asset from blockchain A to blockchain B. The above endpoints will be called in sequence. Notice that the asset will first be locked on blockchain A and a proof is sent to the server-side. Afterward, the asset on the original blockchain is extinguished, followed by its regeneration on blockchain B.</p>
+<h3 id="role-of-crash-recovery-in-satp" class="tsd-anchor-link">Role of Crash Recovery in SATP<a href="#role-of-crash-recovery-in-satp" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>In SATP, crash recovery ensures that asset transfers remain consistent and fault-tolerant across distributed ledgers. Key features include:</p>
+<ul>
+<li><strong>Session Recovery</strong>: Gateways synchronize state using recovery messages, ensuring continuity after failures.</li>
+<li><strong>Rollback</strong>: For irrecoverable errors, rollback procedures ensure safe reversion to previous states.</li>
+<li><strong>Fault Resilience</strong>: Enables recovery from crashes while maintaining the integrity of ongoing transfers.</li>
+</ul>
+<p>These features enhance reliability in scenarios where network or gateway disruptions occur during asset transfers.</p>
+<h3 id="future-work" class="tsd-anchor-link">Future Work<a href="#future-work" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li><strong>Single-Gateway Topology Enhancement</strong><br>
+The crash recovery and rollback mechanisms are implemented for configurations where client and server data are handled separately. For single-gateway setups, where both client and server data coexist in session, the current implementation of fetching a single log may not suffice. This requires to fetch multiple logs (X logs) <code>recoverSessions()</code> to differentiate and handle client and server-specific data accurately, to reconstruct the session back after the crash.</li>
+</ul>
+<h2 id="gateway-configuration" class="tsd-anchor-link">Gateway Configuration<a href="#gateway-configuration" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>Use the tracked gateway JSON examples and the <code>SATPGatewayConfig</code> interface as
+the configuration sources of truth. The standalone CLI loads
+<code>config/config.json</code> and optionally <code>config/adapter-config.yml</code> from its
+working directory.</p>
+<ul>
+<li><a href="media/configuration.md">Gateway configuration</a></li>
+<li><a href="media/database.md">Database and migrations</a></li>
+<li><a href="media/operations.md">Operator deployment and health checks</a></li>
+</ul>
+<h2 id="adapter-layer-api-type-3" class="tsd-anchor-link">Adapter Layer (API Type 3)<a href="#adapter-layer-api-type-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>The adapter layer connects SATP protocol execution points to outbound webhooks
+and optional inbound approval workflows. Its configuration schema, ordering,
+timeouts, decision endpoint, and execution points are maintained in the
+<a href="media/api3-adapter-spec.md">API Type 3 adapter specification</a>.</p>
+<h2 id="containerization" class="tsd-anchor-link">Containerization<a href="#containerization" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="building-the-container-image-locally" class="tsd-anchor-link">Building the container image locally<a href="#building-the-container-image-locally" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>After following the repository build prerequisites, run from the project root:</p>
+<pre><code class="bash"><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">configure</span><br/><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">workspace</span><span class="hl-1"> </span><span class="hl-2">@hyperledger-cacti/cactus-plugin-satp-hermes</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">docker:build:local</span>
+</code><button type="button">Copy</button></pre>
+
+<p>If <code>yarn run configure</code> already completed during contributor setup, do not
+repeat it for this exercise. The workspace command generates the CLI bundle
+and builds <code>hyperledger/cacti-satp-hermes-gateway:local-dev</code>.</p>
+<h3 id="build-the-image" class="tsd-anchor-link">Build the image:<a href="#build-the-image" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>The tracked Compose workflow also builds the image, but requires the CLI
+bundle to exist first. From the repository root, generate it with:</p>
+<pre><code class="bash"><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">lerna</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">build:bundle</span><span class="hl-1"> </span><span class="hl-3">--scope=@hyperledger-cacti/cactus-plugin-satp-hermes</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="running-local-gateway-with-docker-compose" class="tsd-anchor-link">Running local Gateway with Docker Compose<a href="#running-local-gateway-with-docker-compose" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>Follow the <a href="media/operations.md">local deployment walkthrough</a>
+for the complete ledger preparation, configuration, deployment, health
+checks, and teardown sequence. It uses the tracked Gateway 1 configuration
+and an Ethereum ledger with the matching funded development account.</p>
+<p>From the repository root, after preparing the ledger and bundle:</p>
+<pre><code class="bash"><span class="hl-0">cd</span><span class="hl-1"> </span><span class="hl-2">packages/cactus-plugin-satp-hermes</span><br/><span class="hl-0">docker</span><span class="hl-1"> </span><span class="hl-2">compose</span><span class="hl-1"> </span><span class="hl-3">-p</span><span class="hl-1"> </span><span class="hl-2">cacti-satp-local</span><span class="hl-1"> </span><span class="hl-3">-f</span><span class="hl-1"> </span><span class="hl-2">docker-compose-satp.yml</span><span class="hl-1"> </span><span class="hl-2">up</span><span class="hl-1"> </span><span class="hl-3">--build</span><span class="hl-1"> </span><span class="hl-3">-d</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The explicit filename is required. A bare <code>docker compose up</code> does not find
+<code>docker-compose-satp.yml</code>. The host API port is <code>3012</code>; the container API port
+is <code>4010</code>. This is a disposable development deployment, not a production
+storage or recovery configuration.</p>
+<h2 id="testing" class="tsd-anchor-link">Testing<a href="#testing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>From the repository root, run the focused suites through the package workspace:</p>
+<pre><code class="sh"><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">workspace</span><span class="hl-1"> </span><span class="hl-2">@hyperledger-cacti/cactus-plugin-satp-hermes</span><span class="hl-1"> </span><span class="hl-2">test:unit</span><br/><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">workspace</span><span class="hl-1"> </span><span class="hl-2">@hyperledger-cacti/cactus-plugin-satp-hermes</span><span class="hl-1"> </span><span class="hl-2">test:integration:adapter</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The package also defines focused gateway, bridge, oracle, recovery, rollback,
+and container integration suites. These require the corresponding external
+ledger or container dependencies.</p>
+<h3 id="running-the-docker-tests-locally" class="tsd-anchor-link">Running the docker tests locally<a href="#running-the-docker-tests-locally" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>The Docker suites run real SATP scenarios against gateways executing in
+containers. They are split in two:</p>
+<table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Script</th>
+<th>Image under test</th>
+<th>Validates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker-upstream</code></td>
+<td><code>test:integration:docker-upstream</code></td>
+<td>Pre-published upstream image (<code>SATP_DOCKER_IMAGE_NAME</code>/<code>SATP_DOCKER_IMAGE_VERSION</code> in <code>src/test/typescript/constants.ts</code>)</td>
+<td>The published gateway image boots and serves its OAPI healthcheck</td>
+</tr>
+<tr>
+<td><code>docker-local</code></td>
+<td><code>test:integration:docker-local</code></td>
+<td>Image built from the current branch, tagged <code>hyperledger/cacti-satp-hermes-gateway:local-dev</code></td>
+<td>Oracle executions and end-to-end SATP transfers (Besu/Ethereum, single- and dual-gateway) against your branch code</td>
+</tr>
+</tbody>
+</table>
+<p>Prerequisites (from the repository root):</p>
+<pre><code class="sh"><span class="hl-4"># 1. Node 20 and dependencies, built once</span><br/><span class="hl-0">nvm</span><span class="hl-1"> </span><span class="hl-2">use</span><span class="hl-1"> </span><span class="hl-5">20.20.0</span><br/><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">configure</span><br/><br/><span class="hl-4"># 2. Docker Desktop / Engine running (docker info should succeed)</span><br/><br/><span class="hl-4"># 3. Build the gateway image from the current branch (docker-local only)</span><br/><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">workspace</span><span class="hl-1"> </span><span class="hl-2">@hyperledger-cacti/cactus-plugin-satp-hermes</span><span class="hl-1"> </span><span class="hl-2">docker:build:local</span>
+</code><button type="button">Copy</button></pre>
+
+<p><code>docker:build:local</code> runs the webpack bundle for the gateway CLI and then
+builds <code>satp-hermes-gateway.Dockerfile</code> with the tag <code>local-dev</code>.</p>
+<p>Run the suites:</p>
+<pre><code class="sh"><span class="hl-4"># Full scenarios: spins up Besu and Go-Ethereum test ledgers, PostgreSQL</span><br/><span class="hl-4"># (postgres:17.2) containers, and the gateway container(s)</span><br/><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">workspace</span><span class="hl-1"> </span><span class="hl-2">@hyperledger-cacti/cactus-plugin-satp-hermes</span><span class="hl-1"> </span><span class="hl-2">test:integration:docker-local</span><br/><br/><span class="hl-4"># Fast smoke test: boots one gateway container and polls its healthcheck</span><br/><span class="hl-0">yarn</span><span class="hl-1"> </span><span class="hl-2">workspace</span><span class="hl-1"> </span><span class="hl-2">@hyperledger-cacti/cactus-plugin-satp-hermes</span><span class="hl-1"> </span><span class="hl-2">test:integration:docker-upstream</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Both suites run serially (<code>--runInBand</code>) with a one-hour per-test timeout, so
+budget time accordingly; <code>docker-local</code> additionally spends several minutes
+building the image the first time.</p>
+<p>To run a single test file, invoke Jest from the package directory:</p>
+<pre><code class="sh"><span class="hl-0">cd</span><span class="hl-1"> </span><span class="hl-2">packages/cactus-plugin-satp-hermes</span><br/><span class="hl-6">NODE_OPTIONS</span><span class="hl-1">=</span><span class="hl-6">--max-old-space-size</span><span class="hl-1">=</span><span class="hl-2">4096</span><span class="hl-1"> </span><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-2">jest</span><span class="hl-1"> </span><span class="hl-7">\</span><br/><span class="hl-1">  </span><span class="hl-2">src/test/typescript/integration/docker-local/satp-e2e-transfer-dockerization.test.ts</span><span class="hl-1"> </span><span class="hl-7">\</span><br/><span class="hl-1">  </span><span class="hl-3">--runInBand</span><span class="hl-1"> </span><span class="hl-3">--forceExit</span><span class="hl-1"> </span><span class="hl-3">--config=jest.config-integration-docker-local.ts</span>
+</code><button type="button">Copy</button></pre>
+
+<p>What gets created on your machine:</p>
+<ul>
+<li>Gateway containers publish host ports <code>3010</code> (gRPC server), <code>3011</code> (gRPC
+client), and <code>4010</code> (OpenAPI/healthcheck).</li>
+<li>JUnit reports:
+<code>reports/junit/satp-hermes-tests-integration-docker-{local,upstream}.xml</code>
+(relative to the package directory).</li>
+<li>Gateway <code>config.json</code> and log files mounted into the containers:
+<code>cache/</code> (relative to the package directory, git-ignored).</li>
+</ul>
+<p>Common failure modes:</p>
+<ul>
+<li><strong>Port already in use on 3010/3011/4010</strong> — the gateway containers bind
+those ports on the host; stop the conflicting process or container first.
+Ledger and database containers use auto-assigned host ports, so they rarely
+conflict.</li>
+<li><strong><code>docker-local</code> fails with &quot;no such image&quot;</strong> — run <code>docker:build:local</code>
+first; the tag must stay <code>hyperledger/cacti-satp-hermes-gateway:local-dev</code>
+to match <code>SATP_LOCAL_DOCKER_IMAGE_NAME</code>/<code>SATP_LOCAL_DOCKER_IMAGE_VERSION</code>
+in <code>src/test/typescript/constants.ts</code>.</li>
+<li><strong><code>docker-upstream</code> image pull fails</strong> — the suite pulls
+<code>ghcr.io/hyperledger-cacti/cacti-satp-hermes-gateway:3.0.1</code>; the tag is
+pinned in <code>src/test/typescript/constants.ts</code> and in
+<code>.github/workflows/satp-hermes-workflow.yaml</code>, so keep them in sync when
+bumping the image.</li>
+<li><strong>First build is slow</strong> — <code>docker:build:local</code> bundles the gateway CLI and
+installs OS packages inside the image; later runs reuse Docker's layer
+cache and are much faster.</li>
+<li><strong>Leftovers from an interrupted run</strong> — check <code>docker ps</code> and remove
+orphaned gateway/ledger containers before re-running.</li>
+<li><strong>Out-of-memory kills</strong> — the gateway image pins
+<code>NODE_OPTIONS=--max-old-space-size=4096</code>; give the Docker engine enough
+memory for several Node processes plus two ledgers at once (8 GB+
+recommended).</li>
+</ul>
+<h3 id="continuous-integration" class="tsd-anchor-link">Continuous Integration<a href="#continuous-integration" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p>CI (<code>.github/workflows/satp-hermes-workflow.yaml</code>, invoked from <code>ci.yaml</code>
+whenever this package is affected) runs both Docker suites automatically as
+<code>continue-on-error</code> jobs:</p>
+<ul>
+<li><code>run-satp-tests-integration-docker-upstream</code> (60-minute job cap): pulls the
+pinned upstream gateway image and runs the <code>docker-upstream</code> test pattern.</li>
+<li><code>run-satp-tests-integration-docker-local</code> (90-minute job cap): builds the
+gateway image from the branch source with Docker Buildx (GHA layer cache),
+tags it <code>hyperledger/cacti-satp-hermes-gateway:local-dev</code>, and runs the
+<code>docker-local</code> test pattern.</li>
+</ul>
+<p>Each job publishes a JUnit-based check report
+(<code>satp-gateway-docker-upstream-tests-report</code> /
+<code>satp-gateway-docker-local-tests-report</code>) and, when code coverage is enabled,
+a <code>coverage-reports-satp-hermes-gateway-docker-{upstream,local}</code> artifact.</p>
+<h2 id="contributing" class="tsd-anchor-link">Contributing<a href="#contributing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>We welcome contributions to Hyperledger Cacti in many forms, and there’s always interesting challenges!</p>
+<p>Please review <a href="https://github.com/hyperledger-cacti/cacti/blob/main/CONTRIBUTING.md" title="CONTRIBUTING.md">CONTRIBUTING.md</a> to get started.</p>
+<h2 id="release-process" class="tsd-anchor-link">Release Process<a href="#release-process" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>See <a href="media/satp-release-process.md">docs/satp-release-process.md</a> for the full release process, including the dev and production build types and the release checklist.</p>
+<h2 id="license" class="tsd-anchor-link">License<a href="#license" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>This distribution is published under the Apache License Version 2.0 found in the <a href="https://github.com/hyperledger/cactus/blob/main/LICENSE" title="LICENSE ">LICENSE </a>file.</p>
+</div></div><div class="col-sidebar"><div class="page-menu"><div class="tsd-navigation settings"><details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg><h3>Settings</h3></summary><div class="tsd-accordion-details"><div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span><ul id="tsd-filter-options"><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div><div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div><details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg><h3>On This Page</h3></summary><div class="tsd-accordion-details"><a href="#hyperledger-cacticactus-plugin-satp-hermes"><span>@hyperledger-<wbr/>cacti/cactus-<wbr/>plugin-<wbr/>satp-<wbr/>hermes</span></a><ul><li><a href="#overview"><span>Overview</span></a></li><li><a href="#install"><span>Install</span></a></li><li><a href="#api-summary"><span>API <wbr/>Summary</span></a></li><li><a href="#key-features"><span>Key <wbr/>Features</span></a></li><li><a href="#table-of-contents"><span>Table of <wbr/>Contents</span></a></li><li><a href="#assumptions"><span>Assumptions</span></a></li><li><a href="#usage"><span>Usage</span></a></li><li><ul><li><a href="#prerequisites"><span>Prerequisites</span></a></li></ul></li><li><a href="#architecture"><span>Architecture</span></a></li><li><ul><li><a href="#core-components"><span>Core <wbr/>Components</span></a></li><li><ul><li><a href="#gateway-layer"><span>Gateway <wbr/>Layer</span></a></li><li><a href="#ledger-integration-layer"><span>Ledger <wbr/>Integration <wbr/>Layer</span></a></li><li><a href="#persistence-layer"><span>Persistence <wbr/>Layer</span></a></li><li><a href="#security-layer"><span>Security <wbr/>Layer</span></a></li></ul></li><li><a href="#protocol-flow"><span>Protocol <wbr/>Flow</span></a></li><li><a href="#asset-identifier-fields-token_id-vs-unique_descriptor"><span>Asset <wbr/>Identifier <wbr/>Fields: token_<wbr/>id vs unique_<wbr/>descriptor</span></a></li><li><a href="#crash-recovery-integration"><span>Crash <wbr/>Recovery <wbr/>Integration</span></a></li><li><a href="#application-to-gateway-api-api-type-1"><span>Application-<wbr/>to-<wbr/>Gateway <wbr/>API (<wbr/>API <wbr/>Type 1)</span></a></li><li><ul><li><a href="#api-endpoints"><span>API <wbr/>Endpoints</span></a></li></ul></li><li><a href="#gateway-to-gateway-api-api-type-2"><span>Gateway-<wbr/>to-<wbr/>Gateway <wbr/>API (<wbr/>API <wbr/>Type 2)</span></a></li><li><ul><li><a href="#connection-persistence"><span>Connection <wbr/>Persistence</span></a></li></ul></li></ul></li><li><a href="#use-case"><span>Use case</span></a></li><li><ul><li><a href="#role-of-crash-recovery-in-satp"><span>Role of <wbr/>Crash <wbr/>Recovery in <wbr/>SATP</span></a></li><li><a href="#future-work"><span>Future <wbr/>Work</span></a></li></ul></li><li><a href="#gateway-configuration"><span>Gateway <wbr/>Configuration</span></a></li><li><a href="#adapter-layer-api-type-3"><span>Adapter <wbr/>Layer (<wbr/>API <wbr/>Type 3)</span></a></li><li><a href="#containerization"><span>Containerization</span></a></li><li><ul><li><a href="#building-the-container-image-locally"><span>Building the container image locally</span></a></li><li><a href="#build-the-image"><span>Build the image:</span></a></li></ul></li><li><a href="#running-local-gateway-with-docker-compose"><span>Running local <wbr/>Gateway with <wbr/>Docker <wbr/>Compose</span></a></li><li><a href="#testing"><span>Testing</span></a></li><li><ul><li><a href="#running-the-docker-tests-locally"><span>Running the docker tests locally</span></a></li><li><a href="#continuous-integration"><span>Continuous <wbr/>Integration</span></a></li></ul></li><li><a href="#contributing"><span>Contributing</span></a></li><li><a href="#release-process"><span>Release <wbr/>Process</span></a></li><li><a href="#license"><span>License</span></a></li></ul></div></details></div><div class="site-menu"><nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/hyperledger-cacti/cacti/tree/main/packages/cactus-plugin-satp-hermes" class="tsd-nav-link">SATP Protocol</a><a href="https://hyperledger-cacti.github.io/cacti/" class="tsd-nav-link">Hyperledger Cacti</a><a href="https://github.com/hyperledger-cacti/cacti" class="tsd-nav-link">GitHub Repository</a></nav><nav class="tsd-navigation"><a href="modules.html">SATP Hermes Plugin API Documentation - v3.0.1</a><ul class="tsd-small-nested-navigation" id="tsd-nav-container"><li>Loading...</li></ul></nav></div></div></div><footer><p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer><div class="overlay"></div></body></html>

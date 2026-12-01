@@ -11,10 +11,6 @@
         <link rel="canonical" href="https://hyperledger-cacti.github.io/cacti/dev/cactus/packages/cactus-plugin-satp-hermes/docs/operations/">
       
       
-        <link rel="prev" href="../fabric-tests-to-fix/">
-      
-      
-        <link rel="next" href="../satp-release-process/">
       
       
         
@@ -25,7 +21,7 @@
     
     
       
-        <title>Operations - Hyperledger Cacti documentation</title>
+        <title>Operating SATP Hermes - Hyperledger Cacti documentation</title>
       
     
     
@@ -43,13 +39,11 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
-      
     
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/cacti-tokens.css">
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/cacti-mkdocs.css">
     
     <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -67,6 +61,11 @@
 
     
     
+  <!-- Cacti design system: Barlow display face (body text uses the system stack) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&display=swap">
+
   </head>
   
   
@@ -77,7 +76,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -137,7 +136,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Operations
+              Operating SATP Hermes
             
           </span>
         </div>
@@ -150,7 +149,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -160,7 +159,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -350,8 +349,6 @@
   
   
   
-    
-  
   
     
     
@@ -359,12 +356,10 @@
   
   
   
-    
-  
   
     
     
-      <li class="md-tabs__item md-tabs__item--active">
+      <li class="md-tabs__item">
         <a href="../../../" class="md-tabs__link">
           
   
@@ -589,6 +584,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../../../start-here/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../../../vision/" class="md-nav__link">
         
   
@@ -658,10 +681,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_5" >
         
           
-          <label class="md-nav__link" for="__nav_1_4" id="__nav_1_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_1_5" id="__nav_1_5_label" tabindex="0">
             
   
   
@@ -679,8 +702,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -725,6 +748,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../../../concepts/asset-exchange/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Asset Exchange
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../concepts/asset-transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Asset Transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../../../concepts/data-sharing/" class="md-nav__link">
         
   
@@ -733,6 +812,90 @@
     
   
     Data Sharing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../concepts/relay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relay
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../concepts/connector/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../concepts/identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identity
   
 
     
@@ -761,14 +924,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../../start-here/" class="md-nav__link">
+      <a href="../../../../../use-cases/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Start Here
+    Use Cases
   
 
     
@@ -1029,34 +1192,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../../examples/supply-chain-app.md" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Supply Chain Application
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1156,34 +1291,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../whitepaper/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Whitepaper
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../../../regulatory-and-industry-initiatives-reading-list/" class="md-nav__link">
         
   
@@ -1253,10 +1360,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1_9" >
         
           
-          <label class="md-nav__link" for="__nav_2_1_10" id="__nav_2_1_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_1_9" id="__nav_2_1_9_label" tabindex="0">
             
   
   
@@ -1274,8 +1381,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_1_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_1_10">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_1_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1361,10 +1468,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1_10_3" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1_9_3" >
         
           
-          <label class="md-nav__link" for="__nav_2_1_10_3" id="__nav_2_1_10_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_1_9_3" id="__nav_2_1_9_3_label" tabindex="0">
             
   
   
@@ -1382,8 +1489,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_1_10_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_1_10_3">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_1_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1_9_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1505,10 +1612,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1_10_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1_9_4" >
         
           
-          <label class="md-nav__link" for="__nav_2_1_10_4" id="__nav_2_1_10_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_1_9_4" id="__nav_2_1_9_4_label" tabindex="0">
             
   
   
@@ -1526,8 +1633,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_1_10_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_1_10_4">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_1_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1_9_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4082,6 +4189,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../../../guides/development-environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../../../guides/nix-setup/" class="md-nav__link">
         
   
@@ -4490,29 +4625,26 @@
       
   
   
-    
   
   
-  
     
     
     
     
       
-        
-        
-      
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
@@ -4530,7 +4662,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
@@ -4545,8 +4677,6 @@
                 
   
   
-    
-  
   
   
     
@@ -4557,11 +4687,13 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" checked>
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1" >
         
           
           <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
@@ -4582,7 +4714,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5_1">
             <span class="md-nav__icon md-icon"></span>
             
@@ -5153,8 +5285,6 @@
                 
   
   
-    
-  
   
   
     
@@ -5165,11 +5295,13 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1_3" checked>
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3" >
         
           
           <label class="md-nav__link" for="__nav_5_1_3" id="__nav_5_1_3_label" tabindex="0">
@@ -5190,7 +5322,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_1_3_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_1_3_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5_1_3">
             <span class="md-nav__icon md-icon"></span>
             
@@ -5205,8 +5337,6 @@
                 
   
   
-    
-  
   
   
     
@@ -5217,11 +5347,13 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1_3_1" checked>
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_1" >
         
           
           <label class="md-nav__link" for="__nav_5_1_3_1" id="__nav_5_1_3_1_label" tabindex="0">
@@ -5242,7 +5374,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_1_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_1_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5_1_3_1">
             <span class="md-nav__icon md-icon"></span>
             
@@ -5260,417 +5392,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../" class="md-nav__link">
+      <a href="../../../../../satp-hermes/typedoc/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    README
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1_3_1_2" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_5_1_3_1_2" id="__nav_5_1_3_1_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="5" aria-labelledby="__nav_5_1_3_1_2_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5_1_3_1_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Documentation
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../api3-adapter-spec/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    API Type 3 adapter specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../architecture/satp-hermes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../configuration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Gateway configuration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../database/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Database and migrations
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fabric-tests-to-fix/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Fabric test limitation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Operations
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Operations
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#deployment-topology" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Deployment topology
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#container-environment" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Container environment
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-and-status-endpoints" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health and status endpoints
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#startup-and-shutdown" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Startup and shutdown
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../satp-release-process/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release process
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../oapi/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OAPI spec
+    TypeDoc
   
 
     
@@ -7030,7 +6759,7 @@
   <span class="md-ellipsis">
     
   
-    cactus-plugin-keychain-memory
+    cacti-plugin-ledger-connector-canton
   
 
     
@@ -7043,6 +6772,122 @@
         
         <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_14_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5_1_3_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    cacti-plugin-ledger-connector-canton
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../cacti-plugin-ledger-connector-canton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../cacti-plugin-ledger-connector-canton/oapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OAPI spec
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1_3_15" id="__nav_5_1_3_15_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cactus-plugin-keychain-memory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1_3_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -7136,10 +6981,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_15" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_16" >
         
           
-          <label class="md-nav__link" for="__nav_5_1_3_15" id="__nav_5_1_3_15_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_1_3_16" id="__nav_5_1_3_16_label" tabindex="0">
             
   
   
@@ -7157,8 +7002,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_15_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_1_3_15">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1_3_16">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -7252,10 +7097,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_16" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_17" >
         
           
-          <label class="md-nav__link" for="__nav_5_1_3_16" id="__nav_5_1_3_16_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_1_3_17" id="__nav_5_1_3_17_label" tabindex="0">
             
   
   
@@ -7273,8 +7118,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_16_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_1_3_16">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1_3_17">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -7368,10 +7213,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_17" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_18" >
         
           
-          <label class="md-nav__link" for="__nav_5_1_3_17" id="__nav_5_1_3_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_1_3_18" id="__nav_5_1_3_18_label" tabindex="0">
             
   
   
@@ -7389,8 +7234,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_1_3_17">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_18_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1_3_18">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -7484,10 +7329,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_18" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_1_3_19" >
         
           
-          <label class="md-nav__link" for="__nav_5_1_3_18" id="__nav_5_1_3_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_1_3_19" id="__nav_5_1_3_19_label" tabindex="0">
             
   
   
@@ -7505,8 +7350,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_1_3_18">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_1_3_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1_3_19">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -8957,7 +8802,7 @@
   <span class="md-ellipsis">
     
   
-    Use Cases and Applications for Cacti
+    Use Cases
   
 
     
@@ -9014,6 +8859,34 @@
     
   
     Publications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../whitepaper/whitepaper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Whitepaper (v2)
   
 
     
@@ -9154,6 +9027,34 @@
     
   
     OpenAPI Specs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../design-system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
   
 
     
@@ -9353,6 +9254,34 @@
     
   
     Asking a Question
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../contributing/triage-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triage Gate
   
 
     
@@ -9773,6 +9702,94 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    October 14, 2026
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    October 14, 2026
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../blog/2026-10-14-documentation-revamp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Making Hyperledger Cacti Easier to Navigate, Build, and Contribute To
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -9803,7 +9820,7 @@
 <h1 id="operating-satp-hermes">Operating SATP Hermes<a class="headerlink" href="#operating-satp-hermes" title="Permanent link">&para;</a></h1>
 <h2 id="deployment-topology">Deployment topology<a class="headerlink" href="#deployment-topology" title="Permanent link">&para;</a></h2>
 <p>The tracked <a href="https://github.com/hyperledger-cacti/cacti/blob/main/packages/cactus-plugin-satp-hermes/docker-compose-satp.yml">Compose file</a> starts one SATP Hermes gateway and one Grafana OpenTelemetry LGTM container. The gateway publishes its protocol server on port <code>3010</code>, client service on port <code>3011</code>, and OpenAPI service on container port <code>4010</code>. The tracked Compose mapping exposes the OpenAPI service on host port <code>3012</code>.</p>
-<p>The gateway CLI uses <code>/opt/cacti/satp-hermes</code> as its default working directory. Mount gateway configuration into its <code>config</code> subdirectory. See <a href="../configuration/">Gateway Configuration</a> for the exact paths.</p>
+<p>The gateway CLI uses <code>/opt/cacti/satp-hermes</code> as its default working directory. The tracked Compose service mounts the Gateway 1 development configuration at <code>/opt/cacti/satp-hermes/config/config.json</code>, which is the path loaded by the container entry point. This example connects to an Ethereum JSON-RPC endpoint at <code>http://host.docker.internal:8545</code>; start the corresponding local development ledger before the gateway. Replace the example keys, credentials, and endpoint configuration for non-development deployments. See <a href="../configuration/">Gateway Configuration</a> for the configuration schema and path details.</p>
 <h2 id="container-environment">Container environment<a class="headerlink" href="#container-environment" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -9847,7 +9864,105 @@
 </ul>
 <p>The <a href="https://github.com/hyperledger-cacti/cacti/blob/main/packages/cactus-plugin-satp-hermes/src/main/json/oapi-api1-bundled.json">OpenAPI document</a> is the source of truth for request and response schemas.</p>
 <h2 id="startup-and-shutdown">Startup and shutdown<a class="headerlink" href="#startup-and-shutdown" title="Permanent link">&para;</a></h2>
-<p>The CLI validates configuration, creates an isolated plugin registry, constructs <code>SATPGateway</code>, and calls <code>startup()</code>. Startup initializes repositories and cross-chain mechanisms before opening gateway services. Normal termination runs registered shutdown hooks that stop scheduled jobs, close servers, and destroy repository connections.</p>
+<p>The CLI validates configuration, creates an isolated plugin registry, constructs
+<code>SATPGateway</code>, and calls <code>startup()</code>. Startup initializes repositories and
+cross-chain mechanisms before opening gateway services.</p>
+<h2 id="local-deployment-walkthrough">Local deployment walkthrough<a class="headerlink" href="#local-deployment-walkthrough" title="Permanent link">&para;</a></h2>
+<p>This procedure deploys the tracked development configuration with one gateway
+and its monitoring service. It verifies deployment and health; it does not
+perform a transfer between two gateways.</p>
+<h3 id="1-prepare-the-repository-and-bundle">1. Prepare the repository and bundle<a class="headerlink" href="#1-prepare-the-repository-and-bundle" title="Permanent link">&para;</a></h3>
+<p>Follow the repository <a href="../../../../build/">build guide</a> to install the build
+tools and configure Cacti. From the repository root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>yarn<span class="w"> </span>run<span class="w"> </span>configure
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>yarn<span class="w"> </span>run<span class="w"> </span>lerna<span class="w"> </span>run<span class="w"> </span>build:bundle<span class="w"> </span>--scope<span class="o">=</span>@hyperledger-cacti/cactus-plugin-satp-hermes
+</code></pre></div>
+<p>If the contributor setup already completed <code>yarn run configure</code>, do not repeat
+it just for this walkthrough. Generate the bundle before building the image:
+the Dockerfile copies <code>dist/bundle/ncc</code> and does not compile TypeScript.</p>
+<p>Docker must be running. Check <code>docker version</code> and allow enough storage for
+the gateway image and the Grafana monitoring image. Host ports <code>3010</code>, <code>3011</code>,
+<code>3012</code>, <code>3000</code>, <code>4317</code>, <code>4318</code>, <code>9090</code>, <code>3100</code>, and <code>3200</code> must be available.</p>
+<h3 id="2-start-the-development-ledger">2. Start the development ledger<a class="headerlink" href="#2-start-the-development-ledger" title="Permanent link">&para;</a></h3>
+<p>The tracked Gateway 1 configuration requires the following public development
+account on an Ethereum ledger at host port <code>8545</code>. This reproducible Ganache
+fixture matches that configuration. Ganache is archived; use this fixture only
+for local validation, not as a production ledger recommendation.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--name<span class="w"> </span>cacti-satp-ledger<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:8545:8545<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>trufflesuite/ganache:v7.9.2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--server.host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--wallet.mnemonic<span class="w"> </span><span class="s1">'test test test test test test test test test test test junk'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--chain.chainId<span class="w"> </span><span class="m">1337</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--logging.quiet
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>curl<span class="w"> </span>--fail-with-body<span class="w"> </span>http://localhost:8545<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--data<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","id":1,"method":"eth_accounts","params":[]}'</span>
+</code></pre></div>
+<p>Wait until the RPC request succeeds. The first account must be
+<code>0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266</code>. The fixture funds that account.
+Its mnemonic and the private key in the tracked JSON are public test
+credentials and must never be used with real assets.</p>
+<p>If this ledger container already exists, use <code>docker start cacti-satp-ledger</code>.
+An existing ledger from the developer example can be reused if it has the
+same funded account; do not start a second ledger on the same port.
+The gateway container must be able to reach the ledger through
+<code>host.docker.internal:8545</code>. This was verified with Docker Desktop. For a
+different Docker Engine topology, supply a reachable ledger address in your
+local gateway configuration rather than assuming that hostname is available.</p>
+<h3 id="3-deploy-the-gateway-and-monitoring-service">3. Deploy the gateway and monitoring service<a class="headerlink" href="#3-deploy-the-gateway-and-monitoring-service" title="Permanent link">&para;</a></h3>
+<p>From the repository root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>packages/cactus-plugin-satp-hermes
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>-p<span class="w"> </span>cacti-satp-local<span class="w"> </span>-f<span class="w"> </span>docker-compose-satp.yml<span class="w"> </span>config
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>-p<span class="w"> </span>cacti-satp-local<span class="w"> </span>-f<span class="w"> </span>docker-compose-satp.yml<span class="w"> </span>up<span class="w"> </span>--build<span class="w"> </span>-d
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>docker<span class="w"> </span>compose<span class="w"> </span>-p<span class="w"> </span>cacti-satp-local<span class="w"> </span>-f<span class="w"> </span>docker-compose-satp.yml<span class="w"> </span>ps
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>-p<span class="w"> </span>cacti-satp-local<span class="w"> </span>-f<span class="w"> </span>docker-compose-satp.yml<span class="w"> </span>logs<span class="w"> </span>--tail<span class="w"> </span><span class="m">100</span>
+</code></pre></div>
+<p>Always provide <code>-f docker-compose-satp.yml</code>; Compose does not discover this
+filename automatically. The service mounts Gateway 1's JSON configuration
+read only at the path expected by the CLI. No separate copy is required.
+The monitoring service uses the explicit container name <code>otel-lgtm</code>, which
+must not already belong to another deployment.</p>
+<p>Wait for the gateway to report healthy. The obsolete Compose <code>version</code>
+attribute may produce a warning without preventing startup. In this local
+Ethereum setup, the supervisor also repeatedly attempts to start an internal
+Docker daemon that exits. Gateway health and connectivity to the external
+ledger were verified despite those messages. Do not enable privileged mode
+solely to silence them; other ledger integrations may have different needs.</p>
+<h3 id="4-verify-health">4. Verify health<a class="headerlink" href="#4-verify-health" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>--fail-with-body<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>http://localhost:3012/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/healthcheck
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>curl<span class="w"> </span>--fail-with-body<span class="w"> </span>http://localhost:3000/api/health
+</code></pre></div>
+<p>Expect HTTP <code>200</code> and <code>{"status":"AVAILABLE"}</code> from the gateway. Grafana
+should return HTTP <code>200</code> with <code>"database":"ok"</code>. Inspect logs if either
+service is still initializing or returns an error. Gateway health does not
+by itself prove a successful SATP transfer or correct telemetry ingestion.</p>
+<p>Repository initialization applies the migrations automatically. Do not run
+the legacy <code>db:*</code> commands for this procedure; see
+<a href="../database/">Database and Migrations</a>.</p>
+<h3 id="5-stop-the-deployment">5. Stop the deployment<a class="headerlink" href="#5-stop-the-deployment" title="Permanent link">&para;</a></h3>
+<p>From the package directory:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>-p<span class="w"> </span>cacti-satp-local<span class="w"> </span>-f<span class="w"> </span>docker-compose-satp.yml<span class="w"> </span>stop<span class="w"> </span>-t<span class="w"> </span><span class="m">30</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>-p<span class="w"> </span>cacti-satp-local<span class="w"> </span>-f<span class="w"> </span>docker-compose-satp.yml<span class="w"> </span>logs<span class="w"> </span>--tail<span class="w"> </span><span class="m">100</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>-p<span class="w"> </span>cacti-satp-local<span class="w"> </span>-f<span class="w"> </span>docker-compose-satp.yml<span class="w"> </span>down
+</code></pre></div>
+<p>The tested containers stopped and were removed successfully. The supervisor
+logs showed gateway termination by <code>SIGTERM</code>; they did not establish that
+all application cleanup hooks completed. Do not use this observation as
+evidence of graceful termination during an active transfer.</p>
+<p>The tracked Compose file does not mount a persistent gateway database
+directory. Removing its container removes its writable database state.
+Use this procedure for disposable local validation. A persistent deployment
+requires an explicit storage configuration and separate recovery validation.</p>
+<p>Stop the ledger you created when it is no longer required:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>stop<span class="w"> </span>cacti-satp-ledger
+</code></pre></div>
+<p>If you reused a ledger for another exercise, leave it running until that
+exercise is complete.</p>
 
 
 
@@ -9880,44 +9995,6 @@
       
         <footer class="md-footer">
   
-    
-      
-      <nav class="md-footer__inner md-grid" aria-label="Footer" >
-        
-          
-          <a href="../fabric-tests-to-fix/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Fabric test limitation">
-            <div class="md-footer__button md-icon">
-              
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
-            </div>
-            <div class="md-footer__title">
-              <span class="md-footer__direction">
-                Previous
-              </span>
-              <div class="md-ellipsis">
-                Fabric test limitation
-              </div>
-            </div>
-          </a>
-        
-        
-          
-          <a href="../satp-release-process/" class="md-footer__link md-footer__link--next" aria-label="Next: Release process">
-            <div class="md-footer__title">
-              <span class="md-footer__direction">
-                Next
-              </span>
-              <div class="md-ellipsis">
-                Release process
-              </div>
-            </div>
-            <div class="md-footer__button md-icon">
-              
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
-            </div>
-          </a>
-        
-      </nav>
     
   
   <div class="md-footer-meta md-typeset">
