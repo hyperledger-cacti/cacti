@@ -54,7 +54,7 @@ jobs:
         node-version: ${{ env.NODEJS_VERSION }}
         package-manager-cache: false
 
-    - run: npm run configure
+    - run: yarn configure
 
     - name: build-cactus-plugin-ledger-connector-corda-kotlin-client
       run: |

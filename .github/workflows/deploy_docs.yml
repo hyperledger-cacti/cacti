@@ -103,7 +103,7 @@ jobs:
             libasound2
 
       - name: Build packages
-        run: npm run configure
+        run: yarn configure
 
       - name: Install Chrome for Puppeteer
         run: yarn puppeteer browsers install chrome-headless-shell

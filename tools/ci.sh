@@ -127,9 +127,9 @@ function mainTask()
   cd $PROJECT_ROOT_DIR
 
   if [ "${CONFIGURE_DISABLED:-false}" = "true" ]; then
-    echo "$(date +%FT%T%z) [CI] npm run configure disabled. Skipping..."
+    echo "$(date +%FT%T%z) [CI] yarn configure disabled. Skipping..."
   else
-    npm run configure
+    yarn configure
   fi
 
   if [ "${TOOLS_VALIDATE_BUNDLE_NAMES_DISABLED:-true}" = "true" ]; then
