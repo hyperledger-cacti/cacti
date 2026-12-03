@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796285656495,
+  "lastUpdate": 1796286004318,
   "repoUrl": "https://github.com/hyperledger-cacti/cacti",
   "entries": {
     "Benchmark": [
@@ -36,6 +36,35 @@ window.BENCHMARK_DATA = {
             "range": "±2.18%",
             "unit": "ops/sec",
             "extra": "182 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Rafael Belchior",
+            "username": "RafaelAPB",
+            "email": "rafael.belchior@tecnico.ulisboa.pt"
+          },
+          "committer": {
+            "name": "Rafael Belchior",
+            "username": "RafaelAPB",
+            "email": "RafaelAPB@users.noreply.github.com"
+          },
+          "id": "e9affbc8f2ac9d8f11e07263c3bad9fd09e355fc",
+          "message": "docs: repair strict mkdocs build and cite whitepaper v2\n\nThe Deploy Docs (Github Pages) pipeline has failed on every main push\nsince 2026-09-14: `mkdocs build --strict` aborts with 12 warnings, and\nrun 46066094576 additionally hit a separate exit-5 failure in the SATP\nHermes docs step. The docs site (and with it the whitepaper v2 page)\nhas not published since. This change makes the strict gate pass and\nadds a citation for whitepaper v2.\n\ndocs/docs: fix the 12 strict-mode warnings.\n- cactus/contributing.md and\n  cactus/regulatory-and-industry-initiatives-reading-list.md: repoint\n  the prev/next footers to the surviving nav chain after the v1\n  whitepaper page was removed.\n- concepts/asset-exchange.md, asset-transfer.md, data-sharing.md,\n  relay.md: correct weaver relative paths (user stories and\n  images-weaver-docs are one level up).\n- index.md, use-cases.md, references/specs.md: repoint whitepaper\n  links to the v2 page in the docs tree.\n\ndocs/docs/images: restore the assets that referenced the removed\nimages symlink (theme logo and favicon, index.md logos, architecture\nand vision diagrams) as tracked files alongside the whitepaper/ dir.\n\nBUILD.md, packages/cacti-plugin-ledger-connector-canton/README.md:\nuse absolute GitHub URLs for links that resolve on GitHub but not from\nthe mkdocs pages that snippet-include these files (cactus/build.md,\ncactus/packages/cacti-plugin-ledger-connector-canton.md).\n\nREADME-cactus.md: point the whitepaper entry at v2.\n\nREADME.md, CITATION.cff: add a Citation section with the\ncacti-whitepaper-2026 @techreport entry (authors: Rafael Belchior,\nVentrakaman Ramakrishna, Sandeep Nishad, Hyperledger Cacti\nContributors; Hyperledger Foundation, 2026) and machine-readable\nCITATION.cff metadata rendering the same report via preferred-citation.\n\n.github/workflows/docs-build-check.yml: build with --strict, the same\ngate deploy_docs.yml applies before publishing, so a warning that\nfails the deploy fails on the PR first; run the check when the files\nthe docs pages snippet-include change (root, package and extension\nmarkdown), not only under docs/.\n\nVerified: mkdocs build --strict exits clean (previously 12 warnings),\nthe whitepaper config builds, and all 208 local asset references in\nthe rendered pages resolve.\n\nAddresses #4596\n\nAssisted-by: zai:glm-5.4\nSigned-off-by: Rafael Belchior <rafael.belchior@tecnico.ulisboa.pt>",
+          "timestamp": "2026-11-27T21:33:28Z",
+          "url": "https://github.com/hyperledger-cacti/cacti/commit/e9affbc8f2ac9d8f11e07263c3bad9fd09e355fc"
+        },
+        "date": 1796285998805,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "plugin-ledger-connector-besu_HTTP_GET_getOpenApiSpecV1",
+            "value": 914,
+            "range": "±3.25%",
+            "unit": "ops/sec",
+            "extra": "183 samples"
           }
         ]
       }
