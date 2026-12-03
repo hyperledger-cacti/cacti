@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: read
+    outputs:
+      prerelease_tag: ${{ steps.prerelease-tag.outputs.prerelease_tag }}
     steps:
       - name: Check Version Format in Tag
         uses: nowsprinting/check-version-format-action@485fbf1df432e42859933ebaf16f27f7cdb7bde7 #v5.0.2
@@ -34,22 +36,28 @@ jobs:
 
       - name: Fail if version is invalid
         if: steps.version.outputs.is_valid != 'true'
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          echo "Error: Tag '${{ github.ref_name }}' is not a valid semantic version."
+          echo "Error: Tag '${REF_NAME}' is not a valid semantic version."
           exit 1
 
       - name: Print Workflow inputs.GIT_TAG_TO_PUBLISH
+        env:
+          GIT_TAG_TO_PUBLISH: ${{ inputs.GIT_TAG_TO_PUBLISH }}
         run: |
-          echo "inputs.GIT_TAG_TO_PUBLISH=${{ inputs.GIT_TAG_TO_PUBLISH }}"
+          echo "inputs.GIT_TAG_TO_PUBLISH=${GIT_TAG_TO_PUBLISH}"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
         with:
           ref: ${{ inputs.GIT_TAG_TO_PUBLISH }}
+          persist-credentials: false
 
       - name: verify_lerna_version_matches_tag
+        env:
+          REF_NAME: ${{ inputs.GIT_TAG_TO_PUBLISH || github.ref_name }}
         run: |
           LERNA_VERSION=$(jq -r '.version' lerna.json)
-          REF_NAME="${{ inputs.GIT_TAG_TO_PUBLISH || github.ref_name }}"
           TAG_VERSION="${REF_NAME#v}"
           echo "lerna.json version: $LERNA_VERSION"
           echo "git tag (sans v):   $TAG_VERSION"
@@ -58,6 +66,15 @@ jobs:
             exit 1
           fi
 
+      # The npm dist-tag is derived once here so the publish job needs no
+      # workspace files: e.g. 1.2.3-rc.4 -> rc, 1.2.3 -> empty (default tag).
+      - name: Detect prerelease dist-tag
+        id: prerelease-tag
+        run: |
+          LERNA_VERSION=$(jq -r '.version' lerna.json)
+          PRERELEASE_TAG=$(echo "$LERNA_VERSION" | sed -E -n 's/^[0-9]+\.[0-9]+\.[0-9]+-([a-zA-Z]+)(\..*)?$/\1/p')
+          echo "prerelease_tag=${PRERELEASE_TAG}" >> "$GITHUB_OUTPUT"
+
       - run: git fetch --unshallow --prune
 
       - run: git status --long --verbose
@@ -65,6 +82,10 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 #v7.0.0
         with:
           node-version: ${{ env.NODEJS_VERSION }}
+          package-manager-cache: false
+
+      - name: yarn install (workspace tooling for lerna)
+        run: yarn install --immutable
 
       - name: ./tools/ci.sh
         run: ./tools/ci.sh
@@ -74,22 +95,42 @@ jobs:
           JEST_TEST_RUNNER_DISABLED: true
           TAPE_TEST_RUNNER_DISABLED: true
 
-      - name: Upload build output
+      # Runs every non-private package's prepublishOnly script here, in the
+      # job without id-token, so that no build code executes next to the OIDC
+      # credential used by the publish-npmjs job.
+      - name: lerna-run-prepublishOnly
+        run: yarn lerna run prepublishOnly --no-private --concurrency=1
+
+      # Packs each non-private package into a tarball that the publish jobs
+      # upload as-is; nothing in those jobs needs the workspace afterwards.
+      # The output directory is absolute because workspaces sit at different
+      # depths (packages/x, weaver/sdks/fabric/y). Yarn's %s and %v expand to
+      # the package name and version, e.g. @hyperledger-cacti-cactus-core-api-3.0.1.tgz;
+      # npm publish reads name and version from the tarball, not the file name.
+      - name: Package npm tarballs
+        run: |
+          set -euo pipefail
+          mkdir -p "${GITHUB_WORKSPACE}/npm-tarballs"
+          yarn lerna list --json > /tmp/cacti-packages.json
+          jq -r '.[] | select(.private == false) | .location' /tmp/cacti-packages.json \
+          | while read -r pkg_dir; do
+              pkg_name=$(jq -r '.name' "${pkg_dir}/package.json")
+              echo "PACK: ${pkg_name}"
+              yarn workspace "${pkg_name}" pack --out "${GITHUB_WORKSPACE}/npm-tarballs/%s-%v.tgz"
+            done
+          ls -l "${GITHUB_WORKSPACE}/npm-tarballs/"
+
+      - name: Upload npm tarballs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
         with:
-          name: build-output
-          path: |
-            packages/cactus-*/dist
-            packages/cacti-*/dist
-            extensions/cactus-*/dist
-            extensions/cacti-*/dist
-            examples/cactus-*/dist
-            examples/cacti-*/dist
-            weaver/**/dist
-            !**/node_modules/**
+          name: npm-tarballs
+          path: npm-tarballs/
           retention-days: 1
           if-no-files-found: error
 
+  # Publish-only: this job holds id-token: write and runs nothing but npm
+  # itself. No checkout, no dependency install and no build code execute here,
+  # so no third-party code is ever co-located with the OIDC credential.
   publish-npmjs:
     needs: build
     runs-on: ubuntu-22.04
@@ -97,35 +138,19 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
-        with:
-          ref: ${{ inputs.GIT_TAG_TO_PUBLISH }}
-
-      - run: git fetch --unshallow --prune
-
+      # Node 24 bundles npm >= 11.5.1, which OIDC trusted publishing needs.
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 #v7.0.0
         with:
-          node-version: ${{ env.NODEJS_VERSION }}
+          node-version: 24
+          package-manager-cache: false
           registry-url: "https://registry.npmjs.org/"
           scope: "@hyperledger-cacti"
 
-      # OIDC trusted publishing needs npm >= 11.5.1 but Node v20 bundles npm 10.
-      - name: Upgrade npm for OIDC trusted publishing
-        run: |
-          npm install -g npm@11
-          npm --version
-
-      - name: yarn install (workspace tooling for lerna)
-        run: yarn install --immutable
-
-      - name: Download build output
+      - name: Download npm tarballs
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c #v8.0.1
         with:
-          name: build-output
-          path: .
-
-      - name: lerna-run-prepublishOnly
-        run: yarn lerna run prepublishOnly --no-private --concurrency=1
+          name: npm-tarballs
+          path: npm-tarballs
 
       # Publishes with npm directly instead of lerna because lerna-lite v3 does
       # not support OIDC trusted publishing (that needs lerna-lite >= 4.9.0).
@@ -133,30 +158,30 @@ jobs:
       # package (no NPM_TOKEN secret) and provenance is attested automatically.
       # Already-published versions are skipped so the job is safe to re-run.
       - name: npm-publish-via-oidc
+        env:
+          PRERELEASE_TAG: ${{ needs.build.outputs.prerelease_tag }}
         run: |
           set -euo pipefail
-          LERNA_VERSION=$(jq -r '.version' lerna.json)
-          PRERELEASE_TAG=$(echo "$LERNA_VERSION" | sed -E -n 's/^[0-9]+\.[0-9]+\.[0-9]+-([a-zA-Z]+)(\..*)?$/\1/p')
           PUBLISH_ARGS=(--access=public --ignore-scripts)
-          if [ -n "$PRERELEASE_TAG" ]; then
-            PUBLISH_ARGS+=(--tag "$PRERELEASE_TAG")
-            echo "Detected prerelease (${LERNA_VERSION}); using --tag ${PRERELEASE_TAG}"
+          if [ -n "${PRERELEASE_TAG}" ]; then
+            PUBLISH_ARGS+=(--tag "${PRERELEASE_TAG}")
+            echo "Detected prerelease; using --tag ${PRERELEASE_TAG}"
           else
-            echo "Stable release (${LERNA_VERSION}); npm will use default dist-tag"
+            echo "Stable release; npm will use default dist-tag"
           fi
-          yarn lerna list --json > /tmp/cacti-packages.json
-          jq -r '.[] | select(.private == false) | .location' /tmp/cacti-packages.json \
-          | while read -r pkg_dir; do
-              pkg_name=$(jq -r '.name' "${pkg_dir}/package.json")
-              pkg_version=$(jq -r '.version' "${pkg_dir}/package.json")
-              if npm view "${pkg_name}@${pkg_version}" version >/dev/null 2>&1; then
-                echo "SKIP: ${pkg_name}@${pkg_version} already on registry"
-                continue
-              fi
-              echo "PUBLISH: ${pkg_name}@${pkg_version}"
-              npm publish "${pkg_dir}" "${PUBLISH_ARGS[@]}"
-            done
+          for tgz in npm-tarballs/*.tgz; do
+            pkg_name=$(tar -xOzf "${tgz}" package/package.json | jq -r '.name')
+            pkg_version=$(tar -xOzf "${tgz}" package/package.json | jq -r '.version')
+            if npm view "${pkg_name}@${pkg_version}" version >/dev/null 2>&1; then
+              echo "SKIP: ${pkg_name}@${pkg_version} already on registry"
+              continue
+            fi
+            echo "PUBLISH: ${pkg_name}@${pkg_version}"
+            npm publish "${tgz}" "${PUBLISH_ARGS[@]}"
+          done
 
+  # Publish-only, like publish-npmjs: GITHUB_TOKEN is the only credential and
+  # nothing from the workspace is checked out or executed.
   publish-ghcr:
     needs: build
     runs-on: ubuntu-22.04
@@ -164,32 +189,21 @@ jobs:
       packages: write
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
-        with:
-          ref: ${{ inputs.GIT_TAG_TO_PUBLISH }}
-
-      - run: git fetch --unshallow --prune
-
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 #v7.0.0
         with:
+          node-version: 24
+          package-manager-cache: false
           always-auth: true
-          node-version: ${{ env.NODEJS_VERSION }}
           registry-url: "https://npm.pkg.github.com/"
           scope: "@${{ github.repository_owner }}"
 
-      - run: cat /home/runner/work/_temp/.npmrc
-
-      - name: yarn install (workspace tooling for lerna)
-        run: yarn install --immutable
-
-      - run: cat /home/runner/work/_temp/.npmrc
-
-      - name: Download build output
+      - name: Download npm tarballs
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c #v8.0.1
         with:
-          name: build-output
-          path: .
+          name: npm-tarballs
+          path: npm-tarballs
 
+      # Check npm whoami with no --registry parameter.
       - name: Check npm whoami with no --registry parameter.
         continue-on-error: true
         env:
@@ -202,19 +216,28 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm whoami --registry=https://npm.pkg.github.com/
 
-      - name: Configure git user and email
-        run: |
-          git config --global user.email "npm-ci@${{ github.repository_owner }}.org"
-          git config --global user.name "hyperledger-ghci"
-
-      - name: lerna-run-prepublishOnly
-        run: yarn lerna run prepublishOnly --no-private --concurrency=1
-
-      - name: lerna-publish-ghcr
+      # Already-published versions are skipped so the job is safe to re-run.
+      - name: npm-publish-ghcr
         env:
+          PRERELEASE_TAG: ${{ needs.build.outputs.prerelease_tag }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          yarn lerna publish from-git --yes --ignore-scripts --loglevel=debug
+          set -euo pipefail
+          REGISTRY=https://npm.pkg.github.com/
+          PUBLISH_ARGS=(--access=public --ignore-scripts --registry="${REGISTRY}")
+          if [ -n "${PRERELEASE_TAG}" ]; then
+            PUBLISH_ARGS+=(--tag "${PRERELEASE_TAG}")
+          fi
+          for tgz in npm-tarballs/*.tgz; do
+            pkg_name=$(tar -xOzf "${tgz}" package/package.json | jq -r '.name')
+            pkg_version=$(tar -xOzf "${tgz}" package/package.json | jq -r '.version')
+            if npm view "${pkg_name}@${pkg_version}" version --registry="${REGISTRY}" >/dev/null 2>&1; then
+              echo "SKIP: ${pkg_name}@${pkg_version} already on registry"
+              continue
+            fi
+            echo "PUBLISH: ${pkg_name}@${pkg_version}"
+            npm publish "${tgz}" "${PUBLISH_ARGS[@]}"
+          done
 
   cleanup:
     needs: [publish-npmjs, publish-ghcr]
@@ -223,12 +246,12 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Delete build-output artifact
+      - name: Delete npm-tarballs artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh api \
             repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts \
-            --jq '.artifacts[] | select(.name=="build-output") | .id' \
+            --jq '.artifacts[] | select(.name=="npm-tarballs") | .id' \
           | xargs -rI{} gh api -X DELETE \
               repos/${{ github.repository }}/actions/artifacts/{}
