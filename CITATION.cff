@@ -6,7 +6,7 @@ authors:
   - family-names: Belchior
     given-names: Rafael
   - family-names: Ramakrishna
-    given-names: Ventrakaman
+    given-names: Venkatraman
   - family-names: Nishad
     given-names: Sandeep
   - name: "Hyperledger Cacti Contributors"
@@ -19,7 +19,7 @@ preferred-citation:
     - family-names: Belchior
       given-names: Rafael
     - family-names: Ramakrishna
-      given-names: Ventrakaman
+      given-names: Venkatraman
     - family-names: Nishad
       given-names: Sandeep
     - name: "Hyperledger Cacti Contributors"

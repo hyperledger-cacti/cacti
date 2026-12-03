@@ -47,6 +47,22 @@ yarn whitepaper:build
 
 This runs `mkdocs build -f mkdocs.whitepaper.yml` from the `docs/` directory.
 
+## Build the PDF
+
+Produce the PDF edition of the whitepaper at
+`docs/docs/whitepaper/cacti-whitepaper-2026.pdf`:
+
+```bash
+yarn whitepaper:pdf
+```
+
+This runs `docs/build-whitepaper-pdf.sh`, which preprocesses `whitepaper.md`
+(web-only logo, `[TOC]` marker, and the in-body title/authors are stripped)
+and converts it with pandoc + XeLaTeX. Requires `pandoc` and `xelatex`
+(TeX Live) on the `PATH`. The PDF is committed to the repository and served
+by the main documentation site from the
+[Whitepaper tab](pdf.md), which embeds it inline.
+
 ## Regenerate Diagrams
 
 The whitepaper figures are generated from the Mermaid sources in

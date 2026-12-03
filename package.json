@@ -84,6 +84,7 @@
     "docs:build": "cd docs && mkdocs build",
     "whitepaper:serve": "cd docs && mkdocs serve -f mkdocs.whitepaper.yml",
     "whitepaper:build": "cd docs && mkdocs build -f mkdocs.whitepaper.yml",
+    "whitepaper:pdf": "bash docs/build-whitepaper-pdf.sh",
     "build": "npm-run-all build:dev build:prod",
     "build:prod": "npm-run-all build:prod:frontend",
     "build:prod:frontend": "lerna run build:prod:frontend",
