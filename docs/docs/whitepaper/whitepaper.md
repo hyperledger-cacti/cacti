@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: CC-BY-4.0
 title: "Hyperledger Cacti: An Open Platform for Cross-Chain Applications"
 description: "Hyperledger Cacti whitepaper v2 — architecture, SATP gateway, and roadmap."
+version: "0.0.1"
+date: "3rd December 2026"
 ---
 
 <figure markdown="span">
@@ -10,7 +12,7 @@ description: "Hyperledger Cacti whitepaper v2 — architecture, SATP gateway, an
 
 # Hyperledger Cacti: An Open Platform for Cross-Chain Applications
 
-Authors: Rafael Belchior, Ventrakaman Ramakrishna, Sandeep Nishad
+Authors: Rafael Belchior, Venkatraman Ramakrishna, Sandeep Nishad
 With the help of the Cacti community 
 
 *with contributions from the Hyperledger Cacti community.*
@@ -74,7 +76,7 @@ different infrastructure. A carbon market may originate offset credits on a
 registry ledger but want to expose them to DeFi composability on a public
 chain. In each case, the builder faces the same fundamental challenge: how to
 write an application that crosses ledger boundaries reliably, securely, and
-without giving up the governance autonomy of either network[^satpusecases][^belchior2023dlt].
+without giving up the governance autonomy of either network[1, 2].
 
 Hyperledger Cacti is an open-source, community-first answer to that challenge. It is a platform for
 builders and researchers: a comprehensively tooled, production-oriented
@@ -101,8 +103,8 @@ Cacti is positioning itself to be a long-term solution for adopters.
 
 Cacti was [formed in November
 2022](https://www.lfdecentralizedtrust.org/blog/2022/11/07/introducing-hyperledger-cacti-a-multi-faceted-pluggable-interoperability-framework) by merging two Hyperledger projects:
-Hyperledger Cactus [^cactus2019whitepaper] and the Weaver Lab
-[^belchior2021survey]. Both projects had maintainers with academic and engineering experience
+Hyperledger Cactus [3] and the Weaver Lab
+[4]. Both projects had maintainers with academic and engineering experience
 where the vision aligned, although design philosophy differed. A considerable effort was put into
 merging these projects into a single codebase, governance structure, and release pipeline,
 and it was precisely the complementarity of the two systems that made the
@@ -125,7 +127,7 @@ membership and identity state. Weaver's differentiators were its strong
 formal foundations, its support for asset exchange
 (HTLCs), asset transfer, and data sharing as first-class interoperability
 modes, and its deep integration with IETF standardisation efforts
-[^hargreaves2022satp][^belchior2022hermes].
+[5, 6].
 
 The merger combined these strengths without discarding either heritage.
 Cactus contributors retained ownership of the node-server model, the
@@ -190,7 +192,6 @@ This whitepaper is organised as follows.
   linked to the public issue tracker.
 - [§ governance](#sec-governance) covers project governance
   and community channels.
-- [§ getting-started](#sec-getting-started) provides a quick-start guide.
 - [§ glossary](#sec-glossary) provides a canonical glossary of 15–20 terms.
 
 
@@ -522,13 +523,13 @@ built the infrastructure layer for the internet.
 
 The **Secure Asset Transfer Protocol** (SATP) is an IETF standard-track
 protocol for moving a digital asset atomically from one DLT network to
-another [^hargreaves2022satp]. SATP defines a *gateway* abstraction: each
+another [5]. SATP defines a *gateway* abstraction: each
 participating network runs a gateway that acts as the network's authorised
 agent for cross-chain transfers. The two gateways interact through a
 structured protocol with cryptographic commitments at each step, ensuring
 that an asset is never cloned (burned on the source network before being
 minted on the destination) and never lost (crash recovery resumes an
-interrupted transfer from its last committed phase [^belchior2021recovery]).
+interrupted transfer from its last committed phase [7]).
 
 The SATP specification has its roots in the earlier ODAP (Open Digital Asset
 Protocol) drafts that circulated in the IETF prior to 2022. The current SATP
@@ -798,7 +799,7 @@ Elastic, Datadog) straightforward via OTLP export.
 ### Crash Recovery
 
 The crash recovery mechanism is a direct implementation of the IETF draft
-[^belchior2021recovery]. The design principle is that a gateway restart should
+[7]. The design principle is that a gateway restart should
 never require manual intervention to recover an in-flight transfer. Durable
 session state is written to a backing store—configurable as in-memory (for
 tests), SQLite (for single-node deployments), or a PostgreSQL-compatible
@@ -975,7 +976,7 @@ phase advancement.
 
 One of the most compelling demonstrations of Cacti's production-readiness is a
 CBDC (Central Bank Digital Currency) bridge between a Hyperledger Fabric
-network and a permissioned EVM-compatible network [^augusto2023cbdc]. This
+network and a permissioned EVM-compatible network [8]. This
 work, presented at the IEEE International Conference on Blockchain and
 Cryptocurrency 2023, used Cacti's node-server architecture to connect two
 independently governed ledgers representing the domestic and cross-border legs
@@ -1046,7 +1047,7 @@ IETF standardisation.
 This section explains the threat model of Cacti.
  A comprehensive security
 and privacy analysis of blockchain interoperability systems—including the
-attack taxonomy that informs this model—is provided in [^augusto2024sok].
+attack taxonomy that informs this model—is provided in [9].
 
 | STRIDE category | Risk | Mitigation |
 |-----------------|------|------------|
@@ -1080,7 +1081,7 @@ Several limitations are acknowledged transparently:
    ([#2824](https://github.com/hyperledger-cacti/cacti/issues/2824)) is
    planned.
 4. **Formal verification**: SATP session automata have been modelled in the
-   Hephaestus framework [^belchior2023hephaestus], but formal machine-checked
+   Hephaestus framework [10], but formal machine-checked
    proofs of the full protocol are a research objective, not yet complete.
 
 
@@ -1095,10 +1096,10 @@ bibliography that is updated in step with protocol changes.
 
 The academic foundation of the platform spans multiple research areas:
 systematic literature surveys of the blockchain interoperability space
-[^belchior2021survey][^belchior2024history]; formal performance and reliability
-modelling of cross-chain protocols [^belchior2023hephaestus]; systematic
-security and privacy analysis [^augusto2024sok]; cross-chain views
-[^augusto2024bungee]; and CBDC bridging applications [^augusto2023cbdc].
+[4, 11]; formal performance and reliability
+modelling of cross-chain protocols [10]; systematic
+security and privacy analysis [9]; cross-chain views
+[12]; and CBDC bridging applications [8].
 
 ## IETF Participation
 
@@ -1108,8 +1109,8 @@ standards-track protocol for the secure transfer of digital assets across
 DLT gateways. Cacti's participation model works at four levels:
 
 **Draft authorship.** Maintainers co-author the core SATP Internet Draft
-[^hargreaves2022satp] and the crash recovery companion draft
-[^belchior2021recovery]. 
+[5] and the crash recovery companion draft
+[7]. 
 
 **Implementation feedback.** The `cactus-plugin-satp-hermes` package serves
 as one of the IETF working group's reference implementations. The Cacti gateway
@@ -1256,28 +1257,27 @@ International License (CC-BY-4.0). See
 
 # References
 
-Citations follow author-year keys. Full BibTeX is preserved in the project's `interoperability-theory` companion repository at <https://github.com/hyperledger-cacti/interoperability-theory>.
+[1] Ramakrishna, V.; Hardjono, T.; Liu, C. "Secure Asset Transfer (SAT) Use Cases." IETF Internet Draft `draft-ietf-satp-usecases`, 2026 (work in progress). <https://datatracker.ietf.org/doc/draft-ietf-satp-usecases/>.
 
-[^belchior2021survey]: Belchior, R.; Vasconcelos, A.; Guerreiro, S.; Correia, M. "A Survey on Blockchain Interoperability: Past, Present, and Future Trends." *ACM Computing Surveys* 54(8):168, 2021. doi:[10.1145/3471140](https://doi.org/10.1145/3471140).
+[2] Belchior, R.; Riley, L.; Hardjono, T.; Vasconcelos, A.; Correia, M. "Do You Need a Distributed Ledger Technology Interoperability Solution?" *Distributed Ledger Technologies: Research and Practice (DLT)* 2(1):1–37, 2023. doi:[10.1145/3564532](https://doi.org/10.1145/3564532).
 
-[^belchior2022hermes]: Belchior, R.; Vasconcelos, A.; Correia, M.; Hargreaves, T. "HERMES: Fault-tolerant middleware for blockchain interoperability." *Future Generation Computer Systems* 129:236–251, 2022. doi:[10.1016/j.future.2021.11.016](https://doi.org/10.1016/j.future.2021.11.016).
+[3] Hyperledger Cactus Contributors. "Hyperledger Cactus Whitepaper." Hyperledger Foundation, 2019. <https://github.com/hyperledger-cacti/cacti/blob/main/whitepaper/whitepaper.md>.
 
-[^augusto2023cbdc]: Augusto, A.; Belchior, R.; Correia, M.; Vasconcelos, A.; Zhang, L.; Hargreaves, T. "Do You Need a Distributed Ledger Technology Interoperability Solution?" *Proc. IEEE Int. Conf. on Blockchain and Cryptocurrency (ICBC)*, 2023. doi:[10.1109/ICBC56567.2023.10174990](https://doi.org/10.1109/ICBC56567.2023.10174990).
+[4] Belchior, R.; Vasconcelos, A.; Guerreiro, S.; Correia, M. "A Survey on Blockchain Interoperability: Past, Present, and Future Trends." *ACM Computing Surveys* 54(8):168, 2021. doi:[10.1145/3471140](https://doi.org/10.1145/3471140).
 
-[^belchior2023dlt]: Belchior, R.; Riley, L.; Hardjono, T.; Vasconcelos, A.; Correia, M. "Do You Need a Distributed Ledger Technology Interoperability Solution?" *Distributed Ledger Technologies: Research and Practice (DLT)* 2(1):1–37, 2023. doi:[10.1145/3564532](https://doi.org/10.1145/3564532).
+[5] Hargreaves, T.; Ramakrishna, V.; Belchior, R. "Secure Asset Transfer Protocol (SATP) between Gateways." IETF Internet Draft `draft-ietf-satp-core`, 2022. <https://datatracker.ietf.org/doc/draft-ietf-satp-core/>.
 
-[^belchior2023hephaestus]: Belchior, R.; Riley, L.; Hargreaves, T.; Vasconcelos, A.; Correia, M. "Hephaestus: Modeling, Analysis, and Performance Evaluation of Cross-Chain Transactions." *IEEE Transactions on Reliability* 72(3):1147–1163, 2023. doi:[10.1109/TR.2023.3234917](https://doi.org/10.1109/TR.2023.3234917).
+[6] Belchior, R.; Vasconcelos, A.; Correia, M.; Hargreaves, T. "HERMES: Fault-tolerant middleware for blockchain interoperability." *Future Generation Computer Systems* 129:236–251, 2022. doi:[10.1016/j.future.2021.11.016](https://doi.org/10.1016/j.future.2021.11.016).
 
-[^augusto2024bungee]: Augusto, A.; Belchior, R.; Correia, M.; Vasconcelos, A.; Zhang, L. "BUNGEE: A Middleware to Detect and Exploit Cross-Chain Views." *ACM Distributed Ledger Technologies: Research and Practice (DLT)*, 2024. doi:[10.1145/3643566](https://doi.org/10.1145/3643566).
+[7] Belchior, R.; Hargreaves, T.; Correia, M. "Crash Recovery Mechanism for Blockchain Gateways." IETF Internet Draft `draft-belchior-blockchain-gateway-recovery`, 2021. <https://datatracker.ietf.org/doc/draft-belchior-blockchain-gateway-recovery/>.
 
-[^augusto2024sok]: Augusto, A.; Belchior, R.; Correia, M.; Vasconcelos, A.; Hargreaves, T. "SoK: Security and Privacy of Blockchain Interoperability." *Proc. IEEE Symp. on Security and Privacy (S&P)*, 2024. doi:[10.1109/SP54263.2024.00072](https://doi.org/10.1109/SP54263.2024.00072).
+[8] Augusto, A.; Belchior, R.; Correia, M.; Vasconcelos, A.; Zhang, L.; Hargreaves, T. "Do You Need a Distributed Ledger Technology Interoperability Solution?" *Proc. IEEE Int. Conf. on Blockchain and Cryptocurrency (ICBC)*, 2023. doi:[10.1109/ICBC56567.2023.10174990](https://doi.org/10.1109/ICBC56567.2023.10174990).
 
-[^belchior2024history]: Belchior, R.; Correia, M.; Hargreaves, T. "A Brief History of Blockchain Interoperability." *Communications of the ACM* 67(4):66–76, 2024. doi:[10.1145/3643760](https://doi.org/10.1145/3643760).
+[9] Augusto, A.; Belchior, R.; Correia, M.; Vasconcelos, A.; Hargreaves, T. "SoK: Security and Privacy of Blockchain Interoperability." *Proc. IEEE Symp. on Security and Privacy (S&P)*, 2024. doi:[10.1109/SP54263.2024.00072](https://doi.org/10.1109/SP54263.2024.00072).
 
-[^hargreaves2022satp]: Hargreaves, T.; Ramakrishna, V.; Belchior, R. "Secure Asset Transfer Protocol (SATP) between Gateways." IETF Internet Draft `draft-ietf-satp-core`, 2022. <https://datatracker.ietf.org/doc/draft-ietf-satp-core/>.
+[10] Belchior, R.; Riley, L.; Hargreaves, T.; Vasconcelos, A.; Correia, M. "Hephaestus: Modeling, Analysis, and Performance Evaluation of Cross-Chain Transactions." *IEEE Transactions on Reliability* 72(3):1147–1163, 2023. doi:[10.1109/TR.2023.3234917](https://doi.org/10.1109/TR.2023.3234917).
 
-[^satpusecases]: Ramakrishna, V.; Hardjono, T.; Liu, C. "Secure Asset Transfer (SAT) Use Cases." IETF Internet Draft `draft-ietf-satp-usecases`, 2026 (work in progress). <https://datatracker.ietf.org/doc/draft-ietf-satp-usecases/>.
+[11] Belchior, R.; Correia, M.; Hargreaves, T. "A Brief History of Blockchain Interoperability." *Communications of the ACM* 67(4):66–76, 2024. doi:[10.1145/3643760](https://doi.org/10.1145/3643760).
 
-[^belchior2021recovery]: Belchior, R.; Hargreaves, T.; Correia, M. "Crash Recovery Mechanism for Blockchain Gateways." IETF Internet Draft `draft-belchior-blockchain-gateway-recovery`, 2021. <https://datatracker.ietf.org/doc/draft-belchior-blockchain-gateway-recovery/>.
+[12] Augusto, A.; Belchior, R.; Correia, M.; Vasconcelos, A.; Zhang, L. "BUNGEE: A Middleware to Detect and Exploit Cross-Chain Views." *ACM Distributed Ledger Technologies: Research and Practice (DLT)*, 2024. doi:[10.1145/3643566](https://doi.org/10.1145/3643566).
 
-[^cactus2019whitepaper]: Hyperledger Cactus Contributors. "Hyperledger Cactus Whitepaper." Hyperledger Foundation, 2019. <https://github.com/hyperledger-cacti/cacti/blob/main/whitepaper/whitepaper.md>.

@@ -63,7 +63,7 @@ Technical report entry (`cacti-whitepaper-2026`):
 ```bibtex
 @techreport{cacti-whitepaper-2026,
   title       = {Hyperledger Cacti: An Open Platform for Cross-Chain Applications},
-  author      = {Belchior, Rafael and Ramakrishna, Ventrakaman and Nishad, Sandeep and {Hyperledger Cacti Contributors}},
+  author      = {Belchior, Rafael and Ramakrishna, Venkatraman and Nishad, Sandeep and {Hyperledger Cacti Contributors}},
   institution = {Hyperledger Foundation},
   type        = {Whitepaper},
   number      = {v2},

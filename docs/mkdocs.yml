@@ -329,6 +329,7 @@ nav:
     - OpenAPI Specs: references/openapi/index.md
     - Design System: design-system.md
     - Glossary: glossary.md
+  - Whitepaper: whitepaper/pdf.md
   - Contribute:
     - How to Contribute: contributing/how-to-contribute.md
     - Reporting a Bug: contributing/reporting-a-bug.md
