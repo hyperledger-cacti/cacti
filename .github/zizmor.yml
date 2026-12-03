@@ -1,0 +1,144 @@
+# zizmor configuration.
+#
+# The audit runs on every pull request (see the zizmor job in
+# .github/workflows/actionlint.yaml) and reports findings as warnings; it
+# does not fail the check. Every entry below is pre-existing debt that is
+# left out of the report, so extend this file only together with the change
+# that makes the ignore necessary.
+
+rules:
+  # actions/checkout leaves the GITHUB_TOKEN in .git/config for later steps.
+  # The fix (persist-credentials: false) is applied per workflow as each one is
+  # touched; until then the existing occurrences are accepted.
+  artipacked:
+    ignore:
+      - .dast-nuclei-cacti-satp.yaml
+      - .dast-nuclei-cmd-api-server.yaml
+      - .sast-nuclei.yaml
+      - actionlint.yaml
+      - ai-config-lint.yaml
+      - besu-all-in-one-publish.yaml
+      - cacti-dev-container-vscode-publish.yaml
+      - checks-and-build.yaml
+      - cmd-api-server-publish.yaml
+      - code-quality-checks.yaml
+      - codeql-analysis.yml
+      - connector-corda-server-publish.yaml
+      - connector-fabric-cli-publish-dev.yaml
+      - connector-fabric-cli-publish.yaml
+      - connector-packages-workflow.yaml
+      - core-packages-workflow.yaml
+      - daml-all-in-one-publish.yaml
+      - deploy_docs.yml
+      - docs-build-check.yml
+      - fabric2-all-in-one-publish.yaml
+      - geth-all-in-one-publish.yaml
+      - gg-shield-action.yaml
+      - ghcr-workflow.yaml
+      - ghpkg-all-kotlin-api-clients-publish.yaml
+      - htlc-packages-workflow.yaml
+      - keychain-packages-workflow.yaml
+      - other-packages-workflow.yaml
+      - pr-structural-checks.yaml
+      - satp-hermes-build.yaml
+      - satp-hermes-codegen.yaml
+      - satp-hermes-docs.yaml
+      - satp-hermes-lint.yaml
+      - satp-hermes-manual-release.yaml
+      - satp-hermes-publish-docker.yaml
+      - satp-hermes-publish-npmjs-gateway-sdk.yaml
+      - satp-hermes-release-pipeline.yaml
+      - satp-hermes-workflow.yaml
+      - sawtooth-all-in-one-publish.yaml
+      - workflow-copm.yaml
+
+  # Reusable workflows in this repository are referenced with ./.github/...
+  # instead of GitHub's $/ self-reference syntax. Converting them is a
+  # behaviour change and is done per workflow, not in bulk.
+  self-repository:
+    ignore:
+      - checks-and-build.yaml
+      - ci.yaml
+      - cmd-api-server-publish.yaml
+      - code-quality-checks.yaml
+      - connector-packages-workflow.yaml
+      - core-packages-workflow.yaml
+      - htlc-packages-workflow.yaml
+      - keychain-packages-workflow.yaml
+      - other-packages-workflow.yaml
+      - packages-workflow.yaml
+      - satp-hermes-codegen.yaml
+      - satp-hermes-lint.yaml
+      - satp-hermes-release-pipeline.yaml
+      - satp-hermes-scheduled.yaml
+      - satp-hermes-workflow.yaml
+      - workflow-copm.yaml
+
+  # ${{ }} expressions interpolated into run: blocks. The publish workflows
+  # for npm (publish-npm.yaml) are deliberately not listed: they are held to
+  # no interpolation at all. The listed files are accepted until each is
+  # rewritten to pass values through env: instead.
+  template-injection:
+    ignore:
+      - .dast-nuclei-cacti-satp.yaml
+      - .dast-nuclei-cmd-api-server.yaml
+      - .sast-nuclei.yaml
+      - actionlint.yaml
+      - besu-all-in-one-publish.yaml
+      - cacti-dev-container-vscode-publish.yaml
+      - checks-and-build.yaml
+      - cmd-api-server-publish.yaml
+      - code-quality-checks.yaml
+      - connector-corda-server-publish.yaml
+      - connector-fabric-cli-publish-dev.yaml
+      - connector-fabric-cli-publish.yaml
+      - daml-all-in-one-publish.yaml
+      - fabric2-all-in-one-publish.yaml
+      - geth-all-in-one-publish.yaml
+      - ghcr-workflow.yaml
+      - pr-structural-checks.yaml
+      - satp-hermes-docs.yaml
+      - satp-hermes-lint.yaml
+      - satp-hermes-manual-release.yaml
+      - satp-hermes-publish-docker.yaml
+      - satp-hermes-publish-npmjs-gateway-sdk.yaml
+      - sawtooth-all-in-one-publish.yaml
+
+  # triage-gate-warn.yaml uses pull_request_target on purpose: it labels and
+  # comments on fork pull requests, which needs a write token. It never checks
+  # out pull request code and runs a single pinned github-script step, which is
+  # the documented safe pattern for this trigger.
+  dangerous-triggers:
+    ignore:
+      - triage-gate-warn.yaml
+
+  # The SATP release pipeline passes secrets to its reusable publish
+  # workflows; both callers and callees live in this repository.
+  secrets-inherit:
+    ignore:
+      - satp-hermes-release-pipeline.yaml
+
+  # satp-hermes-manual-release.yaml pins an action whose repository was
+  # archived upstream; replacing it is tracked separately from this audit.
+  archived-uses:
+    ignore:
+      - satp-hermes-manual-release.yaml
+
+  # satp-hermes-workflow.yaml declares run_code_coverage as a string input but
+  # its callers only ever pass the boolean false. The ${{ 'false' }} form is
+  # the only spelling that actionlint accepts for a string-typed input, so
+  # these two call sites keep it.
+  obfuscation:
+    ignore:
+      - satp-hermes-release-pipeline.yaml:78
+      - satp-hermes-scheduled.yaml:44
+
+  # Publishing to GitHub Packages cannot use npm's OIDC trusted publishing,
+  # which only exists for registry.npmjs.org; these publishes authenticate
+  # with the job-scoped GITHUB_TOKEN instead. Both files are whole-file
+  # ignores because their publish jobs only target npm.pkg.github.com; the
+  # npmjs job in publish-npm.yaml uses trusted publishing with no token.
+  use-trusted-publishing:
+    ignore:
+      - publish-npm.yaml
+      - satp-hermes-publish-npmjs-gateway-sdk.yaml

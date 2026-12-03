@@ -88,3 +88,33 @@ jobs:
         echo "actionlint cache used: ${{ steps.actionlint.outputs.cache-hit }}"
         echo "${{ steps.actionlint.outputs.exit-code }}" >&2
         exit 1
+
+  zizmor:
+    name: Lint GitHub Actions workflows
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: git_clone
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+
+      # The weaver workflows are excluded from actionlint for their existing
+      # error volume; zizmor audits the same file set.
+      - name: Set env.CACTI_ACTIONLINT_FILES_TO_LINT
+        run: |
+          echo "CACTI_ACTIONLINT_FILES_TO_LINT=$(find .github/workflows/ \( -name '*.yml' -o -name '*.yaml' \) ! -name '*weaver*' -exec echo -n '{} ' \;)" >> "$GITHUB_ENV"
+
+      # Advisory only: findings are reported as warnings and never fail the
+      # check.
+      - name: zizmor
+        continue-on-error: true
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 #v0.9.2
+        with:
+          # Findings are reported as inline annotations; no SARIF upload,
+          # so the check works without GitHub Advanced Security.
+          advanced-security: false
+          annotations: true
+          # Offline only: the check needs no GitHub token and stays
+          # reproducible.
+          online-audits: false
+          inputs: ${{ env.CACTI_ACTIONLINT_FILES_TO_LINT }}
