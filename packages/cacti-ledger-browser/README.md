@@ -209,7 +209,7 @@ user's browser, not inside the compose network.
 `style-src 'unsafe-inline'` is required by MUI/emotion and apexcharts),
 `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. For
 real infrastructure the headers are **first-class in the shipped Docker
-recipe**: [`nginx.conf`](./nginx.conf) (used by the [Docker
+recipe**: [`nginx.conf`][package-doc-nginx-conf] (used by the [Docker
 image](#docker-deployment)) enforces the same policy set together with the
 SPA fallback, gzip and `server_tokens off`. On other hosting layers,
 replicate the same headers there; e.g. for nginx:
@@ -243,5 +243,6 @@ yarn test:jest:all packages/cacti-ledger-browser/src/test
 [package-doc-src]: ./src/
 [package-doc-docs-docs-cactus-ledger-browser-setup-md]: ../../docs/docs/cactus/ledger-browser/setup.md
 [package-doc-satp-inspector]: ../../docs/docs/cactus/ledger-browser/plugin-apps/satp-inspector.md
+[package-doc-nginx-conf]: ./nginx.conf
 [package-doc-contributing-md]: ../../CONTRIBUTING.md
 [package-doc-license]: ../../LICENSE
