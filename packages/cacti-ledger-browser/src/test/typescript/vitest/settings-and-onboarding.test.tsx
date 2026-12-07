@@ -36,7 +36,15 @@ import {
   saveConnectionOverride,
 } from "../../../main/typescript/common/runtime-config";
 import SettingsDialog from "../../../main/typescript/components/Settings/SettingsDialog";
+import ConnectionSettingsDialog from "../../../main/typescript/components/Settings/ConnectionSettingsDialog";
+import {
+  UI_PREFERENCES_STORAGE_KEY,
+  UiPreferencesProvider,
+  parseUiPreferences,
+} from "../../../main/typescript/common/context/UiPreferencesContext";
 import HeaderBar from "../../../main/typescript/components/Layout/HeaderBar";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { createCactiThemeOptions } from "../../../main/typescript/theme";
 import satpAppDefinition from "../../../main/typescript/apps/satp";
 import { useSatpAppStatus } from "../../../main/typescript/apps/satp/hooks";
 import type { GuiAppConfig } from "../../../main/typescript/common/supabase-types";
@@ -106,7 +114,7 @@ describe("viewer connection override", () => {
   });
 });
 
-describe("SettingsDialog", () => {
+describe("ConnectionSettingsDialog", () => {
   beforeEach(() => {
     localStorage.clear();
     resetLedgerBrowserConfigCacheForTests();
@@ -117,7 +125,7 @@ describe("SettingsDialog", () => {
   });
 
   it("shows the current store and where it came from, never the key", () => {
-    render(<SettingsDialog open onClose={() => undefined} />);
+    render(<ConnectionSettingsDialog open onClose={() => undefined} />);
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByLabelText("Store URL")).toHaveValue(
       "http://localhost:8000",
@@ -131,7 +139,7 @@ describe("SettingsDialog", () => {
     const user = userEvent.setup();
     const onSaved = vi.fn();
     render(
-      <SettingsDialog
+      <ConnectionSettingsDialog
         open
         onClose={() => undefined}
         onConnectionSaved={onSaved}
@@ -160,24 +168,97 @@ describe("SettingsDialog", () => {
     });
   });
 
+  it("keeps a key saved earlier when the key field is left empty", async () => {
+    saveConnectionOverride({
+      supabaseUrl: "https://store.example.test",
+      supabaseKey: "saved-anon-key",
+    });
+    const user = userEvent.setup();
+    const onSaved = vi.fn();
+    render(
+      <ConnectionSettingsDialog
+        open
+        onClose={() => undefined}
+        onConnectionSaved={onSaved}
+      />,
+    );
+    const schema = screen.getByLabelText("Schema");
+    await user.clear(schema);
+    await user.type(schema, "ledger");
+    await user.click(
+      screen.getByRole("button", { name: "Save and reconnect" }),
+    );
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(
+      JSON.parse(localStorage.getItem(CONNECTION_OVERRIDE_STORAGE_KEY) ?? "{}"),
+    ).toEqual({
+      supabaseUrl: "https://store.example.test",
+      supabaseSchema: "ledger",
+      supabaseKey: "saved-anon-key",
+    });
+  });
+});
+
+describe("SettingsDialog (UI preferences)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+  afterEach(() => localStorage.clear());
+
+  function renderSettings(onClose = () => undefined) {
+    return render(
+      <UiPreferencesProvider>
+        <SettingsDialog open onClose={onClose} />
+      </UiPreferencesProvider>,
+    );
+  }
+
+  it("holds UI preferences only, no deployment/connection settings", () => {
+    renderSettings();
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Appearance")).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("Store URL")).toBeNull();
+    expect(within(dialog).queryByText(/Configuration store/)).toBeNull();
+  });
+
+  it("switches the theme, applies it and remembers it", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    await user.click(screen.getByRole("button", { name: "dark theme" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(
+      JSON.parse(localStorage.getItem(UI_PREFERENCES_STORAGE_KEY) ?? "{}"),
+    ).toEqual({ theme: "dark" });
+    expect(screen.getByText(/Always dark/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "light theme" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
   it("resets this browser's saved preferences only", async () => {
     const user = userEvent.setup();
     localStorage.setItem("cacti.satp.instance-1.gateways", "[]");
     localStorage.setItem("cacti.satp.instance-1.polling", "{}");
+    localStorage.setItem(UI_PREFERENCES_STORAGE_KEY, '{"theme":"dark"}');
+    localStorage.setItem(CONNECTION_OVERRIDE_STORAGE_KEY, "{}");
     localStorage.setItem("unrelated", "keep");
-    render(<SettingsDialog open onClose={() => undefined} />);
+    renderSettings();
 
     await user.click(
       screen.getByRole("button", { name: "Reset saved preferences" }),
     );
-    expect(screen.getByText(/Removed 2 saved preferences/)).toBeInTheDocument();
+    expect(screen.getByText(/Removed 3 saved preferences/)).toBeInTheDocument();
     expect(localStorage.getItem("cacti.satp.instance-1.gateways")).toBeNull();
+    expect(localStorage.getItem(UI_PREFERENCES_STORAGE_KEY)).toBeNull();
+    // The connection override has its own "Use the deployment default".
+    expect(localStorage.getItem(CONNECTION_OVERRIDE_STORAGE_KEY)).toBe("{}");
     expect(localStorage.getItem("unrelated")).toBe("keep");
   });
 
   it("closes with the close button", async () => {
     const onClose = vi.fn();
-    render(<SettingsDialog open onClose={onClose} />);
+    renderSettings(onClose);
     await userEvent.click(
       screen.getByRole("button", { name: "close settings" }),
     );
@@ -185,19 +266,28 @@ describe("SettingsDialog", () => {
   });
 });
 
+describe("parseUiPreferences", () => {
+  it("accepts known themes and falls back to system otherwise", () => {
+    expect(parseUiPreferences('{"theme":"dark"}')).toEqual({ theme: "dark" });
+    expect(parseUiPreferences('{"theme":"neon"}')).toEqual({ theme: "system" });
+    expect(parseUiPreferences("{oops")).toEqual({ theme: "system" });
+    expect(parseUiPreferences(null)).toEqual({ theme: "system" });
+  });
+});
+
 describe("HeaderBar settings button", () => {
   it("opens the Settings dialog", async () => {
     render(
-      <MemoryRouter>
-        <HeaderBar appName="Overview" />
-      </MemoryRouter>,
+      <ThemeProvider theme={createTheme(createCactiThemeOptions("light"))}>
+        <MemoryRouter>
+          <HeaderBar appName="Overview" />
+        </MemoryRouter>
+      </ThemeProvider>,
     );
     await userEvent.click(
       screen.getByRole("button", { name: "settings-button" }),
     );
-    expect(await screen.findByRole("dialog")).toHaveTextContent(
-      "Configuration store",
-    );
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Appearance");
   });
 });
 

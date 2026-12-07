@@ -6,7 +6,11 @@ export const tableCellHeight = 39;
 export const StyledTableCellHeader = styled(TableCell)(({ theme }) => ({
   fontSize: 17,
   fontWeight: "bold",
-  color: theme.palette.primary.main,
+  // AA-safe header text: green-900 in light (green-700 is 4.01:1 on white).
+  color:
+    theme.palette.mode === "dark"
+      ? theme.palette.primary.main
+      : theme.palette.primary.dark,
   height: tableCellHeight,
   borderColor: theme.palette.primary.main,
 }));

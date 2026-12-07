@@ -16,6 +16,7 @@ import { useNotification } from "../../../common/context/NotificationContext";
 import PageTitle from "../../../components/ui/PageTitle";
 import { SATP_APP_SETUP_GUIDE_URL, useSatpOptions } from "../hooks";
 import { satpHealthQuery } from "../queries";
+import { useSatpGatewayContext } from "../context/GatewayContext";
 
 const MONOSPACE = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
@@ -47,7 +48,9 @@ function CommandBlock({ command }: { command: string }) {
           margin: 0,
           padding: 1.5,
           borderRadius: 1,
-          bgcolor: "action.hover",
+          // Design system code block: ink-900 canvas (both themes).
+          bgcolor: "code.background",
+          color: "code.foreground",
           overflowX: "auto",
           flex: 1,
           minWidth: 0,
@@ -94,12 +97,33 @@ function Step({
  */
 export default function GuidePage() {
   const options = useSatpOptions();
-  const { isPending, data } = useQuery(satpHealthQuery(options));
-  const isReachable = data !== undefined;
+  const { isPending, isError, data } = useQuery(satpHealthQuery(options));
+  const isReachable = data !== undefined && !isError;
+  const { demoMode, setDemoMode } = useSatpGatewayContext();
 
   return (
     <Box>
       <PageTitle>Setup Guide</PageTitle>
+
+      {!demoMode && (
+        <Alert
+          severity="info"
+          sx={{ marginBottom: 3 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => setDemoMode(true)}
+            >
+              Try demo mode
+            </Button>
+          }
+        >
+          Just exploring? Demo mode shows a bundled example of two gateways and
+          three transfers without contacting anything (the{" "}
+          <strong>Live data | Demo</strong> switch in the toolbar).
+        </Alert>
+      )}
 
       <Card variant="outlined" sx={{ marginBottom: 3 }}>
         <CardContent>

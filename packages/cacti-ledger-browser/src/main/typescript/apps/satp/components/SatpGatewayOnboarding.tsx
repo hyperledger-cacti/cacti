@@ -17,9 +17,12 @@ import { SATP_APP_SETUP_GUIDE_URL } from "../hooks";
  */
 export default function SatpGatewayOnboarding({
   onAddGateway,
+  onTryDemo,
 }: {
   /** Opens the gateway manager (owned by the layout so it survives the first add). */
   onAddGateway: () => void;
+  /** Switches the instance to demo mode (bundled example, no network). */
+  onTryDemo?: () => void;
 }) {
   const navigate = useNavigate();
   return (
@@ -37,7 +40,8 @@ export default function SatpGatewayOnboarding({
             Enter the OAPI (REST) URL of your SATP Hermes gateway, for example{" "}
             <code>http://localhost:4010</code>. For a cross-chain transfer, add
             the counterparty gateway as well, so both sides of each session can
-            be compared.
+            be compared. Just looking around? Demo mode shows a bundled example
+            without contacting anything.
           </Typography>
           <Stack direction="row" spacing={1} alignItems="center">
             <Button
@@ -47,6 +51,11 @@ export default function SatpGatewayOnboarding({
             >
               Add a gateway
             </Button>
+            {onTryDemo && (
+              <Button variant="outlined" onClick={onTryDemo}>
+                Try demo mode
+              </Button>
+            )}
             <Button onClick={() => navigate("guide")}>
               Open the in-app guide
             </Button>

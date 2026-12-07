@@ -28,9 +28,10 @@ export interface SatpGatewayOption {
  * Where a gateway endpoint of the gateway list comes from:
  * - `config`: the app instance options in the config store (shared by every
  *   viewer, edited via "Configure app" or "Save to app config"),
- * - `user`: added in this browser only (localStorage, per app instance).
+ * - `user`: added in this browser only (localStorage, per app instance),
+ * - `demo`: the bundled demo gateways of demo mode (no network).
  */
-export type SatpGatewaySource = "config" | "user";
+export type SatpGatewaySource = "config" | "user" | "demo";
 
 /** A resolved gateway endpoint of the gateway list (runtime view model). */
 export interface SatpGatewayEndpoint {

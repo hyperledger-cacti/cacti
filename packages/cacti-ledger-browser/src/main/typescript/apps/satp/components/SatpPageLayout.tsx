@@ -22,7 +22,7 @@ export interface SatpPageLayoutProps {
 
 /** Routed page, or the onboarding card while no gateway is known. */
 function SatpPageContent({ options }: { options: SatpAppOptions }) {
-  const { gateways, activeGatewayUrl } = useSatpGatewayContext();
+  const { gateways, activeGatewayUrl, setDemoMode } = useSatpGatewayContext();
   const { pathname } = useLocation();
   // Owned here (not by the onboarding card) so the dialog stays open after
   // the first gateway is added and the user can add the counterparty too.
@@ -41,7 +41,10 @@ function SatpPageContent({ options }: { options: SatpAppOptions }) {
       <>
         {/* Same position as below, so the open dialog is kept on the switch. */}
         {manager}
-        <SatpGatewayOnboarding onAddGateway={() => setManagerOpen(true)} />
+        <SatpGatewayOnboarding
+          onAddGateway={() => setManagerOpen(true)}
+          onTryDemo={() => setDemoMode(true)}
+        />
       </>
     );
   }

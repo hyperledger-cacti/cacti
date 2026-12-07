@@ -19,10 +19,17 @@ import {
   sameGatewayUrl,
 } from "../gateways";
 import type { SatpAppOptions, SatpGatewayEndpoint } from "../types";
+import { DEMO_GATEWAYS, DEMO_GATEWAY_URLS } from "../demo/demo-data";
 
 export interface SatpGatewayContextValue {
   /** ID of the app instance this gateway list belongs to. */
   appInstanceId?: string;
+  /**
+   * Demo mode: the views read the bundled demo gateways (no network) and
+   * nothing else. Off: only the instance's real gateways are used.
+   */
+  demoMode: boolean;
+  setDemoMode: (on: boolean) => void;
   /** The gateway the views read from. */
   activeGatewayUrl: string;
   /** The other side of the transfer, when one is selected. */
@@ -113,27 +120,58 @@ export function SatpGatewayProvider({
     () => readStorage(keys.counterpartyGateway),
   );
 
-  const gateways = useMemo(
+  const [demoMode, setDemoModeState] = useState<boolean>(
+    () => readStorage(keys.demoMode) === "on",
+  );
+  // Demo selections are kept apart from the real ones (and not stored), so
+  // turning demo mode off returns to exactly the real setup.
+  const [demoActive, setDemoActive] = useState<string>(
+    DEMO_GATEWAY_URLS.origin,
+  );
+  const [demoCounterparty, setDemoCounterparty] = useState<string | null>(
+    DEMO_GATEWAY_URLS.destination,
+  );
+
+  const realGateways = useMemo(
     () => mergeGatewayLists(configured, userGateways),
     [configured, userGateways],
   );
+  const gateways = demoMode ? DEMO_GATEWAYS : realGateways;
 
-  const activeGatewayUrl = resolveActiveGatewayUrl({
-    stored: storedActive,
-    gateways,
-    configuredUrl: options?.gatewayUrl,
-    fallbackUrl: fallbackGatewayUrl,
-  });
+  const activeGatewayUrl = demoMode
+    ? demoActive
+    : resolveActiveGatewayUrl({
+        stored: storedActive,
+        gateways: realGateways,
+        configuredUrl: options?.gatewayUrl,
+        fallbackUrl: fallbackGatewayUrl,
+      });
 
-  const counterpartyGatewayUrl = resolveCounterpartyGatewayUrl({
-    stored: storedCounterparty,
-    gateways,
-    configuredUrl: options?.counterpartyGatewayUrl,
-    activeGatewayUrl,
-  });
+  const counterpartyGatewayUrl = demoMode
+    ? demoCounterparty && !sameGatewayUrl(demoCounterparty, demoActive)
+      ? demoCounterparty
+      : undefined
+    : resolveCounterpartyGatewayUrl({
+        stored: storedCounterparty,
+        gateways: realGateways,
+        configuredUrl: options?.counterpartyGatewayUrl,
+        activeGatewayUrl,
+      });
+
+  const setDemoMode = useCallback(
+    (on: boolean) => {
+      setDemoModeState(on);
+      writeStorage(keys.demoMode, on ? "on" : null);
+    },
+    [keys],
+  );
 
   const setActiveGatewayUrl = useCallback(
     (url: string) => {
+      if (demoMode) {
+        setDemoActive(normalizeGatewayUrl(url));
+        return;
+      }
       const normalized = normalizeGatewayUrl(url);
       if (!isHttpUrl(normalized)) {
         return;
@@ -141,11 +179,15 @@ export function SatpGatewayProvider({
       setStoredActive(normalized);
       writeStorage(keys.activeGateway, normalized);
     },
-    [keys],
+    [keys, demoMode],
   );
 
   const setCounterpartyGatewayUrl = useCallback(
     (url: string | undefined) => {
+      if (demoMode) {
+        setDemoCounterparty(url ? normalizeGatewayUrl(url) : null);
+        return;
+      }
       if (url === undefined || url === "") {
         setStoredCounterparty(COUNTERPARTY_CLEARED);
         writeStorage(keys.counterpartyGateway, COUNTERPARTY_CLEARED);
@@ -158,13 +200,15 @@ export function SatpGatewayProvider({
       setStoredCounterparty(normalized);
       writeStorage(keys.counterpartyGateway, normalized);
     },
-    [keys],
+    [keys, demoMode],
   );
 
   const addGateway = useCallback(
     (gateway: { name: string; url: string; description?: string }) => {
       const url = normalizeGatewayUrl(gateway.url);
-      if (!isHttpUrl(url)) {
+      // Demo mode only shows the bundled gateways; real ones are added with
+      // demo mode off.
+      if (demoMode || !isHttpUrl(url)) {
         return false;
       }
       const endpoint: SatpGatewayEndpoint = {
@@ -186,7 +230,7 @@ export function SatpGatewayProvider({
       });
       return true;
     },
-    [keys],
+    [keys, demoMode],
   );
 
   const removeGateway = useCallback(
@@ -212,6 +256,8 @@ export function SatpGatewayProvider({
   const value = useMemo<SatpGatewayContextValue>(
     () => ({
       appInstanceId,
+      demoMode,
+      setDemoMode,
       activeGatewayUrl,
       counterpartyGatewayUrl,
       gateways,
@@ -223,6 +269,8 @@ export function SatpGatewayProvider({
     }),
     [
       appInstanceId,
+      demoMode,
+      setDemoMode,
       activeGatewayUrl,
       counterpartyGatewayUrl,
       gateways,
@@ -256,6 +304,8 @@ export function useSatpGatewayContextSafe():
 }
 
 const EMPTY_GATEWAY_CONTEXT: SatpGatewayContextValue = {
+  demoMode: false,
+  setDemoMode: () => undefined,
   activeGatewayUrl: "",
   counterpartyGatewayUrl: undefined,
   gateways: [],

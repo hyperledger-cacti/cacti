@@ -6,7 +6,7 @@
 #
 # Multi-stage:
 #   1. "builder"  - node:22-alpine, standalone `yarn install` + `vite build`
-#                   with the documented placeholder env (never real keys).
+#                   with no build-time env at all (never real keys).
 #   2. "serve"    - nginx:1.27-alpine, the dist/ bundle + a default no-op
 #                   /config.js, hardened nginx.conf (security headers, SPA
 #                   fallback, gzip, no server tokens), non-root.
@@ -46,18 +46,21 @@ WORKDIR /repo/packages/cacti-ledger-browser
 #   this also skips building the optional native ws accelerators
 #   (bufferutil / utf-8-validate), which have no toolchain on alpine and
 #   are not needed by the bundle;
-# - .env: the documented placeholder values from `.env.template` (NOT
-#   secrets - written as a file instead of ENV instructions so BuildKit's
-#   SecretsUsedInArgOrEnv check stays quiet). The bundle must build without
-#   real credentials; real endpoints arrive at RUNTIME via /config.js.
-#   A developer's real .env never enters the context (.dockerignore).
+# - no .env: every VITE_* value is optional (built-in local-first defaults),
+#   and real endpoints arrive at RUNTIME via /config.js. A developer's real
+#   .env never enters the context (.dockerignore).
 RUN printf '{"compilerOptions":{"esModuleInterop":true}}' > /repo/tsconfig.base.json \
- && printf 'nodeLinker: node-modules\nenableScripts: false\n' > .yarnrc.yml \
- && printf 'VITE_SUPABASE_URL=__SUPABSE_URL__\nVITE_SUPABASE_KEY=__SUPABSE_KEY__\nVITE_SUPABASE_SCHEMA=public\n' > .env
+ && printf 'nodeLinker: node-modules\nenableScripts: false\n' > .yarnrc.yml
 
 # Install first (package.json only) so source edits don't bust the layer.
+# The repository root pins `"resolutions": { "axios": "1.20.0" }`, so the
+# monorepo installs plain axios 1.20.0 and never reads the `patch:axios@...`
+# descriptor in package.json (its patch file is not in the repository). A
+# standalone install has no root, so mirror that resolution here - the image
+# then bundles exactly the axios the monorepo uses.
 COPY package.json ./
-RUN corepack yarn install
+RUN node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.resolutions={...(p.resolutions||{}),axios:"1.20.0"};fs.writeFileSync("package.json",JSON.stringify(p,null,2))' \
+ && corepack yarn install
 
 # Sources; `vite build` only (type-checking is a repo CI gate, not needed
 # to emit the bundle).

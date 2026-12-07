@@ -121,6 +121,26 @@ export function resolveConfiguredGateways(
 }
 
 /**
+ * The instance's primary gateway: `gatewayUrl`, else the first other gateway
+ * it names (`counterpartyGatewayUrl`, then `gateways`). Instances filled in
+ * through "Manage gateways" may keep everything in `gateways`. Empty when
+ * the instance names no gateway at all.
+ */
+export function primaryInstanceGatewayUrl(
+  options: Partial<
+    Pick<SatpAppOptions, "gatewayUrl" | "counterpartyGatewayUrl" | "gateways">
+  >,
+): string {
+  return (
+    resolveConfiguredGateways({
+      gatewayUrl: options.gatewayUrl ?? "",
+      counterpartyGatewayUrl: options.counterpartyGatewayUrl,
+      gateways: options.gateways,
+    })[0]?.url ?? ""
+  );
+}
+
+/**
  * Parses the viewer-added gateways from localStorage. Anything that is not
  * a list of `{ id, name, url }` with an http(s) URL is dropped.
  */
@@ -189,6 +209,7 @@ export function gatewayStorageKeys(scope: string) {
     activeGateway: `${prefix}.activeGateway`,
     counterpartyGateway: `${prefix}.counterpartyGateway`,
     polling: `${prefix}.polling`,
+    demoMode: `${prefix}.demoMode`,
   };
 }
 
@@ -254,8 +275,22 @@ export function buildPersistedGatewayOptions(
   options: SatpAppOptions,
   gateways: SatpGatewayEndpoint[],
   counterpartyGatewayUrl?: string,
+  activeGatewayUrl?: string,
 ): SatpAppOptions {
-  const primary = normalizeGatewayUrl(options.gatewayUrl);
+  // An instance without a primary (created empty, gateways added in the
+  // UI) gets the active gateway - else the first one - as its primary, so
+  // the home card and status dialog know which gateway to check.
+  const primary = normalizeGatewayUrl(
+    options.gatewayUrl ||
+      gateways.find(
+        (gw) =>
+          sameGatewayUrl(gw.url, activeGatewayUrl) &&
+          !sameGatewayUrl(gw.url, counterpartyGatewayUrl),
+      )?.url ||
+      gateways.find((gw) => !sameGatewayUrl(gw.url, counterpartyGatewayUrl))
+        ?.url ||
+      "",
+  );
   const others = gateways.filter(
     (gw) =>
       !sameGatewayUrl(gw.url, primary) &&

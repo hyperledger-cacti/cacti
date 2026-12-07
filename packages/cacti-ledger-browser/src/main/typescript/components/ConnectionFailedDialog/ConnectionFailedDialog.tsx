@@ -11,7 +11,7 @@ import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 
 import { getLedgerBrowserConfig } from "../../common/runtime-config";
-import SettingsDialog from "../Settings/SettingsDialog";
+import ConnectionSettingsDialog from "../Settings/ConnectionSettingsDialog";
 
 /** Ledger browser setup guide (config store options and wiring). */
 export const SETUP_GUIDE_URL =
@@ -108,9 +108,9 @@ export default function ConnectionFailedDialog({
                   p: 1.5,
                   fontSize: 13,
                   borderRadius: 1,
-                  bgcolor: "background.default",
-                  border: 1,
-                  borderColor: "divider",
+                  // Design system code block: ink-900 canvas.
+                  bgcolor: "code.background",
+                  color: "code.foreground",
                   overflowX: "auto",
                 }}
               >
@@ -145,7 +145,7 @@ export default function ConnectionFailedDialog({
           )}
         </DialogActions>
       </Dialog>
-      <SettingsDialog
+      <ConnectionSettingsDialog
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
       />

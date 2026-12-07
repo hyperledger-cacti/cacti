@@ -90,9 +90,9 @@ const SNAPSHOT_PRE_SX = {
   overflowX: "auto",
   maxHeight: 320,
   fontSize: 12,
-  bgcolor: "background.default",
-  border: "1px solid",
-  borderColor: "divider",
+  // Design system code block: ink-900 canvas, mono stack (both themes).
+  bgcolor: "code.background",
+  color: "code.foreground",
   borderRadius: 1,
   fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 } as const;

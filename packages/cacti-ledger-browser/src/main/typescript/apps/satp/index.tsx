@@ -18,7 +18,7 @@ import {
   useSatpOptions,
 } from "./hooks";
 import { satpHealthQuery } from "./queries";
-import { validateGatewayOptions } from "./gateways";
+import { primaryInstanceGatewayUrl, validateGatewayOptions } from "./gateways";
 import { AppDefinition } from "../../common/types/app";
 import { GuiAppConfig } from "../../common/supabase-types";
 import { AppCategory } from "../../common/app-category";
@@ -39,10 +39,14 @@ function SatpGatewayStatus({
   const options = instanceOptions
     ? {
         ...instanceOptions,
-        gatewayUrl: instanceOptions.gatewayUrl || fallbackSatpGatewayUrl(),
+        gatewayUrl:
+          primaryInstanceGatewayUrl(instanceOptions) ||
+          fallbackSatpGatewayUrl(),
       }
     : routeOptions;
-  const { isPending, data } = useQuery(satpHealthQuery(options));
+  const { isPending, isError, data } = useQuery(satpHealthQuery(options));
+  // A failed refetch keeps the last good data: check the error state too.
+  const isReachable = data !== undefined && !isError;
 
   if (!options.gatewayUrl) {
     return (
@@ -70,13 +74,11 @@ function SatpGatewayStatus({
       ) : (
         <Stack spacing={1} alignItems="flex-start">
           <Typography>
-            {data !== undefined
+            {isReachable
               ? `Gateway is reachable at ${options.gatewayUrl}.`
               : `Gateway is NOT reachable at ${options.gatewayUrl}.`}
           </Typography>
-          {data === undefined && (
-            <SetupGuideLink url={SATP_APP_SETUP_GUIDE_URL} />
-          )}
+          {!isReachable && <SetupGuideLink url={SATP_APP_SETUP_GUIDE_URL} />}
         </Stack>
       )}
     </Box>

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   useRoutes,
   BrowserRouter,
   RouteObject,
   Outlet,
+  useLocation,
 } from "react-router-dom";
 import CssBaseline from "@mui/material/CssBaseline";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -19,7 +20,11 @@ import {
 } from "@tanstack/react-query";
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
-import { themeOptions } from "./theme";
+import { createCactiThemeOptions } from "./theme";
+import {
+  UiPreferencesProvider,
+  useUiPreferences,
+} from "./common/context/UiPreferencesContext";
 import ContentLayout from "./components/Layout/ContentLayout";
 import HeaderBar from "./components/Layout/HeaderBar";
 import Sidebar from "./components/Layout/Sidebar";
@@ -65,6 +70,24 @@ function getHeaderBarRoutes(appConfig: AppInstance[]) {
 }
 
 /**
+ * Crash guard around one app's routes. A throwing plugin-app page must not
+ * take the shell (header, navigation, other apps) down with it, and moving
+ * to another page of the app clears the error (reset on pathname change).
+ */
+function AppRouteBoundary({ app }: { app: AppInstance }) {
+  const { pathname } = useLocation();
+  return (
+    <ErrorBoundary
+      contextLabel={app.instanceName}
+      setupGuideURL={app.appSetupGuideURL}
+      resetKey={pathname}
+    >
+      <Outlet context={app.options} />
+    </ErrorBoundary>
+  );
+}
+
+/**
  * Create content routes
  */
 function getContentRoutes(appConfig: AppInstance[]) {
@@ -74,14 +97,10 @@ function getContentRoutes(appConfig: AppInstance[]) {
       path: app.path,
       // Crash guard: a throwing plugin-app page must not take the shell
       // (header, navigation, other apps) down with it.
-      element: (
-        <ErrorBoundary
-          contextLabel={app.instanceName}
-          setupGuideURL={app.appSetupGuideURL}
-        >
-          <Outlet context={app.options} />
-        </ErrorBoundary>
-      ),
+      // Keyed per app: React Router does not key route elements, so
+      // without it every app would share one boundary (and one subtree,
+      // including per-instance state) and a crash would stick across apps.
+      element: <AppRouteBoundary key={app.path} app={app} />,
       children: app.routes.map((route) => {
         return {
           key: route.path,
@@ -212,27 +231,36 @@ export function App() {
   );
 }
 
-// MUI Theme
-const theme = createTheme(themeOptions);
-
 // React Query client
 const queryClient = new QueryClient();
+
+/** MUI theme for the viewer's color mode (Settings > Appearance). */
+function ThemedShell({ children }: { children: ReactNode }) {
+  const { colorMode } = useUiPreferences();
+  const theme = useMemo(
+    () => createTheme(createCactiThemeOptions(colorMode)),
+    [colorMode],
+  );
+  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+}
 
 export default function CactiLedgerBrowserApp() {
   return (
     <BrowserRouter>
-      <ThemeProvider theme={theme}>
-        <QueryClientProvider client={queryClient}>
-          <NotificationProvider>
-            <CssBaseline />
-            {/* Last-resort crash guard around the whole routed shell. */}
-            <ErrorBoundary contextLabel="Cacti Ledger Browser">
-              <App />
-            </ErrorBoundary>
-            {/* <ReactQueryDevtools initialIsOpen={false} /> */}
-          </NotificationProvider>
-        </QueryClientProvider>
-      </ThemeProvider>
+      <UiPreferencesProvider>
+        <ThemedShell>
+          <QueryClientProvider client={queryClient}>
+            <NotificationProvider>
+              <CssBaseline />
+              {/* Last-resort crash guard around the whole routed shell. */}
+              <ErrorBoundary contextLabel="Cacti Ledger Browser">
+                <App />
+              </ErrorBoundary>
+              {/* <ReactQueryDevtools initialIsOpen={false} /> */}
+            </NotificationProvider>
+          </QueryClientProvider>
+        </ThemedShell>
+      </UiPreferencesProvider>
     </BrowserRouter>
   );
 }

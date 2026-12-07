@@ -109,6 +109,7 @@ describe("ErrorBoundary", () => {
     expect(windowOpen).toHaveBeenCalledWith(
       "https://hyperledger-cacti.github.io/cacti/setup",
       "_blank",
+      "noopener,noreferrer",
     );
 
     windowOpen.mockRestore();

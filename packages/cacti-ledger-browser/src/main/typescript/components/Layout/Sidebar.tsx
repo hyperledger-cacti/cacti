@@ -210,6 +210,12 @@ function getAppIcon(app: AppInstance) {
   return <AppsIcon fontSize="small" />;
 }
 
+/** Text color of the active entry: green-900 in light, green-500 in dark. */
+const activeTextColor = (theme: Theme) =>
+  theme.palette.mode === "dark"
+    ? theme.palette.primary.main
+    : theme.palette.primary.dark;
+
 export default function Sidebar({
   appConfig,
   collapsed: externalCollapsed,
@@ -318,7 +324,7 @@ export default function Sidebar({
               <Typography
                 variant="caption"
                 sx={{
-                  color: "text.disabled",
+                  color: "text.secondary",
                   fontSize: 11,
                   fontWeight: 500,
                   display: "block",
@@ -353,7 +359,7 @@ export default function Sidebar({
                     display: "block",
                     fontSize: 10,
                     fontWeight: 700,
-                    color: "text.disabled",
+                    color: "text.secondary",
                     letterSpacing: "0.6px",
                     textTransform: "uppercase",
                     lineHeight: 1.1,
@@ -440,7 +446,7 @@ export default function Sidebar({
                 <ListItemIcon
                   sx={{
                     minWidth: isCollapsed ? 0 : 36,
-                    color: isHomeActive ? "primary.main" : "text.disabled",
+                    color: isHomeActive ? "primary.main" : "text.secondary",
                     justifyContent: "center",
                   }}
                 >
@@ -466,7 +472,7 @@ export default function Sidebar({
                   display: "block",
                   fontSize: 10,
                   fontWeight: 700,
-                  color: "text.disabled",
+                  color: "text.secondary",
                   letterSpacing: "0.8px",
                   textTransform: "uppercase",
                   px: 1.5,
@@ -497,26 +503,24 @@ export default function Sidebar({
                         borderRadius: "8px",
                         minHeight: 42,
                         px: isCollapsed ? 1.5 : 1.75,
-                        // Headlamp-style active pill in Cacti Green
-                        bgcolor: isAppActive ? "primary.main" : "transparent",
-                        color: isAppActive ? "common.white" : "text.primary",
-                        boxShadow: isAppActive
-                          ? (theme: Theme) =>
-                              `0 2px 6px ${alpha(theme.palette.primary.dark, 0.25)}`
-                          : "none",
+                        // Active entry as on the docs site: a subtle primary
+                        // tint with bold primary text (AA in both themes).
+                        bgcolor: isAppActive
+                          ? "action.selected"
+                          : "transparent",
+                        color: isAppActive ? activeTextColor : "text.primary",
                         "&:hover": {
                           bgcolor: isAppActive
-                            ? "primary.dark"
+                            ? "action.selected"
                             : (theme: Theme) =>
                                 `${alpha(theme.palette.primary.main, 0.08)}`,
-                          color: isAppActive ? "common.white" : "text.primary",
                         },
                       }}
                     >
                       <ListItemIcon
                         sx={{
                           minWidth: isCollapsed ? 0 : 36,
-                          color: isAppActive ? "common.white" : "primary.main",
+                          color: isAppActive ? activeTextColor : "primary.main",
                           justifyContent: "center",
                         }}
                       >
@@ -625,22 +629,12 @@ export default function Sidebar({
               variant="contained"
               startIcon={<AddIcon />}
               onClick={() => setNewAppOpen(true)}
+              // Primary action (theme handles contrast in both modes).
               sx={{
-                bgcolor: "text.primary",
-                color: "common.white",
-                borderRadius: "20px",
-                textTransform: "none",
-                fontWeight: 600,
+                borderRadius: 999,
                 fontSize: 13,
                 py: 0.75,
                 mb: 1.25,
-                boxShadow: (theme: Theme) =>
-                  `0 2px 4px ${alpha(theme.palette.text.primary, 0.15)}`,
-                "&:hover": {
-                  bgcolor: "primary.dark",
-                  boxShadow: (theme: Theme) =>
-                    `0 4px 8px ${alpha(theme.palette.primary.dark, 0.25)}`,
-                },
               }}
             >
               Create
@@ -651,9 +645,17 @@ export default function Sidebar({
                 <IconButton
                   onClick={() => setNewAppOpen(true)}
                   sx={{
-                    bgcolor: "text.primary",
-                    color: "common.white",
-                    "&:hover": { bgcolor: "primary.dark" },
+                    bgcolor: (theme: Theme) =>
+                      theme.palette.mode === "dark"
+                        ? theme.palette.primary.main
+                        : theme.palette.primary.dark,
+                    color: "primary.contrastText",
+                    "&:hover": {
+                      bgcolor: (theme: Theme) =>
+                        theme.palette.mode === "dark"
+                          ? theme.palette.primary.light
+                          : theme.palette.text.primary,
+                    },
                   }}
                   size="small"
                 >
@@ -673,7 +675,7 @@ export default function Sidebar({
               <Typography
                 variant="caption"
                 sx={{
-                  color: "text.disabled",
+                  color: "text.secondary",
                   fontFamily: "ui-monospace, monospace",
                   fontSize: 11,
                 }}
@@ -689,7 +691,7 @@ export default function Sidebar({
                 size="small"
                 onClick={handleToggle}
                 sx={{
-                  color: "text.disabled",
+                  color: "text.secondary",
                   "&:hover": { color: "text.primary" },
                 }}
               >

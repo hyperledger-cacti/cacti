@@ -31,6 +31,12 @@ export interface ErrorBoundaryProps {
    * only when it is a valid URL (the `SetupGuideLink` guard).
    */
   setupGuideURL?: string;
+  /**
+   * When this value changes, a caught error is cleared and the children
+   * render again (e.g. the current pathname: navigating away from a crashed
+   * page recovers without a reload).
+   */
+  resetKey?: unknown;
   children?: React.ReactNode;
 }
 
@@ -57,6 +63,15 @@ export default class ErrorBoundary extends React.Component<
     return {
       caught: error instanceof Error ? error : new Error(String(error)),
     };
+  }
+
+  componentDidUpdate(previous: ErrorBoundaryProps): void {
+    if (
+      this.state.caught !== undefined &&
+      previous.resetKey !== this.props.resetKey
+    ) {
+      this.setState({ caught: undefined });
+    }
   }
 
   componentDidCatch(error: unknown): void {

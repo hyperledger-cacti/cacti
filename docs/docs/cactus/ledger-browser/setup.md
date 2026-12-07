@@ -47,10 +47,12 @@ pick one:
 
 ### Zero-config slim profile (recommended for development)
 
-Three small containers (Postgres + PostgREST + a canned example gateway),
-seeded with one SATP Inspector instance so the UI shows data out of the box
-and **no `.env` file is needed** (the built-in default already points at
-`http://localhost:8000` and this profile accepts any API key):
+Three small containers (Postgres, PostgREST and an nginx front on
+`127.0.0.1:8000`), seeded with one SATP Inspector instance. **No `.env`
+file is needed** (the built-in default already points at
+`http://localhost:8000` and this profile accepts any API key). Open the
+inspector and add your gateways, or switch it to **Demo** for a bundled
+example:
 
 ```sh
 docker compose -f tools/docker/ledger-browser-config-postgrest/docker-compose.yml up -d

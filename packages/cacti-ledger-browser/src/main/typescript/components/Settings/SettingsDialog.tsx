@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -9,27 +8,31 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
 
 import {
-  CONNECTION_OVERRIDE_STORAGE_KEY,
-  getLedgerBrowserConfig,
-  getLedgerBrowserConfigSources,
-  saveConnectionOverride,
-  type LedgerBrowserConfigSource,
-} from "../../common/runtime-config";
+  UI_PREFERENCES_STORAGE_KEY,
+  useUiPreferences,
+  type ThemePreference,
+} from "../../common/context/UiPreferencesContext";
 
-const SOURCE_LABELS: Record<LedgerBrowserConfigSource, string> = {
-  browser: "set in this browser",
-  runtime: "from config.js",
-  env: "from the build",
-  default: "built-in default",
-};
-
-/** localStorage prefixes of per-viewer preferences (gateways, polling, UI). */
-const LOCAL_PREFERENCE_PREFIXES = ["cacti.satp.", "cacti_satp_"];
+/**
+ * localStorage prefixes of this browser's saved UI state: UI preferences,
+ * per-app viewer state (e.g. the SATP inspector's gateways and polling).
+ * The config-store connection override is not included: it has its own
+ * "Use the deployment default" action.
+ */
+const LOCAL_PREFERENCE_PREFIXES = [
+  UI_PREFERENCES_STORAGE_KEY,
+  "cacti.satp.",
+  "cacti_satp_",
+];
 
 /** Removes this browser's saved preferences; returns how many were removed. */
 export function clearLocalPreferences(): number {
@@ -48,57 +51,19 @@ export function clearLocalPreferences(): number {
   }
 }
 
-function hasStoredOverride(): boolean {
-  try {
-    return localStorage.getItem(CONNECTION_OVERRIDE_STORAGE_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
 export interface SettingsDialogProps {
   open: boolean;
   onClose: () => void;
-  /** Called after a connection change was saved (defaults to a page reload). */
-  onConnectionSaved?: () => void;
 }
 
 /**
- * Ledger browser settings: which configuration store the shell connects to
- * (and where that value came from), a manual connection override kept in
- * this browser, and resetting this browser's saved preferences.
+ * Overall UI preferences of the ledger browser (header gear icon):
+ * appearance and this browser's saved state. Application settings (gateway
+ * URLs, connections) live in each app's own configuration instead.
  */
-export default function SettingsDialog({
-  open,
-  onClose,
-  onConnectionSaved = () => window.location.reload(),
-}: SettingsDialogProps) {
-  const config = getLedgerBrowserConfig();
-  const sources = getLedgerBrowserConfigSources();
-  const [url, setUrl] = useState(config.supabaseUrl);
-  const [schema, setSchema] = useState(config.supabaseSchema);
-  const [key, setKey] = useState("");
-  const [error, setError] = useState<string | undefined>();
+export default function SettingsDialog({ open, onClose }: SettingsDialogProps) {
+  const { theme, colorMode, setTheme, reset } = useUiPreferences();
   const [notice, setNotice] = useState<string | undefined>();
-
-  const save = () => {
-    setError(undefined);
-    const rejection = saveConnectionOverride({
-      supabaseUrl: url.trim(),
-      supabaseSchema: schema.trim(),
-      ...(key.trim() ? { supabaseKey: key.trim() } : {}),
-    });
-    if (rejection) {
-      setError(rejection);
-      return;
-    }
-    onConnectionSaved();
-  };
-
-  const useDefault = () => {
-    saveConnectionOverride(null);
-    onConnectionSaved();
-  };
 
   return (
     <Dialog
@@ -108,10 +73,7 @@ export default function SettingsDialog({
       fullWidth
       aria-labelledby="settings-dialog-title"
     >
-      <DialogTitle
-        id="settings-dialog-title"
-        sx={{ display: "flex", alignItems: "center", pr: 6 }}
-      >
+      <DialogTitle id="settings-dialog-title" sx={{ pr: 6 }}>
         Settings
         <IconButton
           aria-label="close settings"
@@ -122,61 +84,40 @@ export default function SettingsDialog({
         </IconButton>
       </DialogTitle>
       <DialogContent dividers>
-        <Stack spacing={2}>
-          <Stack spacing={0.5}>
+        <Stack spacing={2.5}>
+          <Stack spacing={1} alignItems="flex-start">
             <Typography variant="h6" component="h3">
-              Configuration store
+              Appearance
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              The Supabase-compatible REST API that stores the installed apps.
-              Currently{" "}
-              <Typography component="code" variant="body2" fontFamily="monospace">
-                {config.supabaseUrl}
-              </Typography>{" "}
-              <Chip
-                size="small"
-                variant="outlined"
-                label={SOURCE_LABELS[sources.supabaseUrl]}
-              />
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={theme}
+              onChange={(_, next: ThemePreference | null) =>
+                next && setTheme(next)
+              }
+              aria-label="theme"
+            >
+              <ToggleButton value="light" aria-label="light theme">
+                <LightModeOutlinedIcon fontSize="small" sx={{ mr: 1 }} />
+                Light
+              </ToggleButton>
+              <ToggleButton value="dark" aria-label="dark theme">
+                <DarkModeOutlinedIcon fontSize="small" sx={{ mr: 1 }} />
+                Dark
+              </ToggleButton>
+              <ToggleButton value="system" aria-label="system theme">
+                <SettingsBrightnessIcon fontSize="small" sx={{ mr: 1 }} />
+                System
+              </ToggleButton>
+            </ToggleButtonGroup>
+            <Typography variant="caption" color="text.secondary">
+              {theme === "system"
+                ? `Following your system setting (currently ${colorMode}).`
+                : `Always ${colorMode}.`}{" "}
+              Colors follow the Cacti design system.
             </Typography>
           </Stack>
-          <TextField
-            size="small"
-            label="Store URL"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            fullWidth
-          />
-          <TextField
-            size="small"
-            label="Schema"
-            value={schema}
-            onChange={(event) => setSchema(event.target.value)}
-            fullWidth
-          />
-          <TextField
-            size="small"
-            type="password"
-            label="API key (optional)"
-            helperText="Leave empty to keep the current key. The key is never shown."
-            value={key}
-            onChange={(event) => setKey(event.target.value)}
-            autoComplete="off"
-            fullWidth
-          />
-          {error && <Alert severity="error">{error}</Alert>}
-          <Stack direction="row" spacing={1}>
-            <Button variant="contained" onClick={save}>
-              Save and reconnect
-            </Button>
-            {hasStoredOverride() && (
-              <Button onClick={useDefault}>Use the deployment default</Button>
-            )}
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            Saved in this browser only. Deployments set the store for everyone
-            with <code>config.js</code> or <code>VITE_SUPABASE_URL</code>.
-          </Typography>
 
           <Divider />
 
@@ -185,17 +126,20 @@ export default function SettingsDialog({
               Saved preferences
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Gateways added in this browser, gateway selections and live
-              polling settings of every app.
+              This browser keeps your theme and each app&apos;s viewer state
+              (for example gateways added and live polling settings in the SATP
+              inspector). Application settings themselves live in each
+              app&apos;s configuration.
             </Typography>
             <Button
               variant="outlined"
               color="error"
               onClick={() => {
                 const removed = clearLocalPreferences();
+                reset();
                 setNotice(
                   removed > 0
-                    ? `Removed ${removed} saved preference${removed === 1 ? "" : "s"}. Reload to apply.`
+                    ? `Removed ${removed} saved preference${removed === 1 ? "" : "s"}. Reload to apply everywhere.`
                     : "Nothing saved in this browser.",
                 );
               }}

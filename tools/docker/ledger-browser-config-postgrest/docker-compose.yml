@@ -1,15 +1,17 @@
 # Slim self-hosted backend for the Cacti Ledger Browser.
 #
 # Replaces the ~15-service Supabase "all-in-one" image for local use with
-# a few small containers:
-#   config-api       nginx publishing PostgREST under /rest/v1/ (port 8000)
-#                    - the exact REST surface supabase-js talks to.
+# three small containers:
 #   config-db        PostgreSQL holding gui_app_config / plugin_status,
-#                    seeded with one example app instance (see init/01-init.sql).
-#   example-gateway(-destination)
-#                    canned SATP Hermes gateway responses for both sides of
-#                    a transfer (ports 3013 and 3014) so the UI shows
-#                    real-looking cross-gateway sessions out of the box.
+#                    seeded with one SATP Inspector instance without gateways
+#                    (see init/01-init.sql). Not published on the host.
+#   config-api       PostgREST over config-db (internal only).
+#   config-gateway   nginx publishing PostgREST under /rest/v1/ on
+#                    127.0.0.1:8000 - the exact REST surface supabase-js
+#                    talks to.
+#
+# No canned gateways: the SATP Inspector's example data lives in the app
+# behind its "Demo" switch, so everything outside demo mode is real data.
 #
 # Usage (from the repository root):
 #   docker compose -f tools/docker/ledger-browser-config-postgrest/docker-compose.yml up -d
@@ -18,8 +20,8 @@
 # With this stack running, the ledger browser works with NO .env file: the
 # built-in config default points at http://localhost:8000 and the slim
 # profile ignores the API key (any non-empty value is accepted).
-# Conflicts on ports 8000/5432 with the Supabase all-in-one container -
-# run one or the other, not both.
+# Conflicts on port 8000 with the Supabase all-in-one container - run one or
+# the other, not both.
 
 services:
   config-db:
@@ -58,39 +60,15 @@ services:
     image: nginx:1.27-alpine
     depends_on:
       - config-api
+    # Loopback only: the store has no auth (single-operator local profile).
     ports:
-      - "8000:8000"
-    volumes:
-      - ./config-api-nginx.conf:/etc/nginx/conf.d/default.conf:ro
-
-  # Two example gateways from one script: the origin (SATP client side,
-  # :3013) and its counterparty (SATP server side, :3014). Both log the same
-  # session IDs, so the inspector shows both sides of each transfer.
-  example-gateway:
-    restart: unless-stopped
-    image: node:22-alpine
-    working_dir: /srv
-    command: node server.mjs
+      - "127.0.0.1:8000:8000"
     environment:
-      GATEWAY_SIDE: origin
-      PORT: "3013"
-    ports:
-      - "3013:3013"
+      # Browser origins allowed to use the store (host:port regex). Default:
+      # dev server, `vite preview` and the Docker image on localhost.
+      LEDGER_BROWSER_ALLOWED_HOSTS: "${LEDGER_BROWSER_ALLOWED_HOSTS:-(localhost|127\\.0\\.0\\.1):(3001|4173|8080)}"
     volumes:
-      - ./example-gateway:/srv:ro
-
-  example-gateway-destination:
-    restart: unless-stopped
-    image: node:22-alpine
-    working_dir: /srv
-    command: node server.mjs
-    environment:
-      GATEWAY_SIDE: destination
-      PORT: "3014"
-    ports:
-      - "3014:3014"
-    volumes:
-      - ./example-gateway:/srv:ro
+      - ./config-api-nginx.conf:/etc/nginx/templates/default.conf.template:ro
 
 volumes:
   config-db-data:

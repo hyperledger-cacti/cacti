@@ -26,6 +26,10 @@ const PRE_SX = {
   fontFamily: MONOSPACE,
   whiteSpace: "pre-wrap",
   wordBreak: "break-all",
+  // Design system code block: ink-900 canvas, mono stack (both themes).
+  bgcolor: "code.background",
+  color: "code.foreground",
+  borderRadius: 1,
 } as const;
 
 export interface MessageInspectorDialogProps {
@@ -113,10 +117,6 @@ export default function MessageInspectorDialog({
                 sx={{
                   ...PRE_SX,
                   maxHeight: 520,
-                  bgcolor: "background.default",
-                  border: 1,
-                  borderColor: "divider",
-                  borderRadius: 1,
                 }}
               >
                 {JSON.stringify(entry.snapshot, null, 2)}

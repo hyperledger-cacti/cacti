@@ -40,23 +40,19 @@ GRANT SELECT, INSERT, UPDATE, DELETE
     ON public.plugin_status, public.gui_app_config
     TO ledger_browser;
 
--- Preloaded example so the UI works out of the box: a SATP Inspector
--- instance pointed at both bundled example gateways (canned sessions served
--- by the origin gateway on http://localhost:3013 and its counterparty on
--- http://localhost:3014). Delete the row (or edit its options) from the UI
--- to switch to real SATP Hermes gateways.
+-- Preloaded SATP Inspector instance without gateways: opening it shows the
+-- "Add your first SATP gateway" screen. Add your real SATP Hermes gateways
+-- there (for example http://localhost:3012 for the plugin docker compose)
+-- or switch the app to its Demo mode for a bundled example.
 INSERT INTO public.gui_app_config
     (app_id, instance_name, description, path, options)
 VALUES
     (
         'satpInspector',
-        'SATP Inspector (example data)',
-        'Preloaded example: canned sessions served by the bundled example '
-        'gateways on http://localhost:3013 (origin) and http://localhost:3014 '
-        '(destination). Edit the app configuration to point the gateways at '
-        'real SATP Hermes gateways (for example http://localhost:3012 for '
-        'the plugin docker compose).',
+        'SATP Inspector',
+        'Inspect SATP transfer sessions. Add your gateways, or switch to '
+        'Demo mode for a bundled example.',
         '/satp',
-        '{"gatewayUrl": "http://localhost:3013", "counterpartyGatewayUrl": "http://localhost:3014", "gateways": [], "prometheusUrl": ""}'
+        '{"gatewayUrl": "", "counterpartyGatewayUrl": "", "gateways": [], "prometheusUrl": ""}'
     )
 ON CONFLICT (path) DO NOTHING;

@@ -26,6 +26,14 @@ export type HeaderBarProps = {
   appName?: string;
 };
 
+/** Icon buttons on the header bar: header foreground, translucent hover. */
+const headerIconSx = {
+  color: "header.foreground",
+  "&:hover": {
+    bgcolor: (theme: Theme) => alpha(theme.palette.header.foreground, 0.15),
+  },
+};
+
 export default function HeaderBar({
   path,
   menuEntries,
@@ -72,10 +80,17 @@ export default function HeaderBar({
       position="sticky"
       elevation={0}
       sx={{
-        bgcolor: "background.paper",
+        // Design system top bar: --header-background / --header-foreground
+        // (green with white text in light, the dark surface in dark).
+        bgcolor: "header.background",
         borderBottom: "1px solid",
-        borderColor: "divider",
-        color: "text.primary",
+        borderColor: (theme: Theme) =>
+          theme.palette.mode === "dark" ? theme.palette.divider : "transparent",
+        color: "header.foreground",
+        // The green focus ring would disappear on the green bar.
+        "& :focus-visible, & .Mui-focusVisible": {
+          outlineColor: (theme: Theme) => theme.palette.header.foreground,
+        },
         zIndex: 1100,
         height: 56,
         justifyContent: "center",
@@ -101,10 +116,7 @@ export default function HeaderBar({
               <IconButton
                 size="small"
                 onClick={() => navigate(-1)}
-                sx={{
-                  color: "text.secondary",
-                  "&:hover": { color: "text.primary", bgcolor: "action.hover" },
-                }}
+                sx={headerIconSx}
               >
                 <ArrowBackIcon fontSize="small" />
               </IconButton>
@@ -114,24 +126,33 @@ export default function HeaderBar({
             <Typography
               variant="body2"
               sx={{
-                fontWeight: 600,
-                color: isHome ? "primary.main" : "text.disabled",
-                fontSize: 13,
+                fontWeight: isHome ? 700 : 600,
+                color: (theme: Theme) =>
+                  isHome
+                    ? theme.palette.header.active
+                    : alpha(theme.palette.header.foreground, 0.8),
+                fontSize: 14,
               }}
             >
               {isHome ? "Overview" : appName || "Applications"}
             </Typography>
             {!isHome && (
               <>
-                <Typography variant="caption" sx={{ color: "divider" }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: (theme: Theme) =>
+                      alpha(theme.palette.header.foreground, 0.6),
+                  }}
+                >
                   /
                 </Typography>
                 <Typography
                   variant="body2"
                   sx={{
-                    fontWeight: 600,
-                    color: "text.primary",
-                    fontSize: 13,
+                    fontWeight: 700,
+                    color: "header.active",
+                    fontSize: 14,
                   }}
                 >
                   {(() => {
@@ -161,21 +182,32 @@ export default function HeaderBar({
             flex: "0 1 440px",
             display: { xs: "none", sm: "flex" },
             alignItems: "center",
-            bgcolor: "background.default",
-            borderRadius: "20px",
-            border: (theme: Theme) => `1px solid ${theme.palette.divider}`,
+            // Docs search field: translucent header foreground, md radius.
+            bgcolor: (theme: Theme) =>
+              alpha(theme.palette.header.foreground, 0.15),
+            borderRadius: 1,
             px: 1.5,
             py: 0.25,
-            transition: "all 0.15s ease",
+            transition: "background-color 0.15s ease",
+            "&:hover": {
+              bgcolor: (theme: Theme) =>
+                alpha(theme.palette.header.foreground, 0.22),
+            },
             "&:focus-within": {
-              borderColor: "primary.light",
-              bgcolor: "background.paper",
-              boxShadow: (theme: Theme) =>
-                `0 0 0 2px ${alpha(theme.palette.primary.light, 0.25)}`,
+              outline: (theme: Theme) =>
+                `2px solid ${theme.palette.header.foreground}`,
+              outlineOffset: 2,
             },
           }}
         >
-          <SearchIcon sx={{ color: "text.disabled", fontSize: 18, mr: 1 }} />
+          <SearchIcon
+            sx={{
+              color: (theme: Theme) =>
+                alpha(theme.palette.header.foreground, 0.85),
+              fontSize: 18,
+              mr: 1,
+            }}
+          />
           <InputBase
             inputRef={searchInputRef}
             placeholder="Search sessions, gateways, ledgers..."
@@ -183,10 +215,11 @@ export default function HeaderBar({
             onChange={(e) => setSearchValue(e.target.value)}
             sx={{
               flex: 1,
-              fontSize: 13,
-              color: "text.primary",
+              fontSize: 14,
+              color: "header.foreground",
               "& input::placeholder": {
-                color: "text.disabled",
+                color: (theme: Theme) =>
+                  alpha(theme.palette.header.foreground, 0.8),
                 opacity: 1,
               },
             }}
@@ -197,7 +230,7 @@ export default function HeaderBar({
               onClick={() => setSearchValue("")}
               sx={{ p: 0.25 }}
             >
-              <ClearIcon sx={{ fontSize: 16, color: "text.disabled" }} />
+              <ClearIcon sx={{ fontSize: 16, color: "header.foreground" }} />
             </IconButton>
           ) : (
             <Chip
@@ -206,10 +239,11 @@ export default function HeaderBar({
               variant="outlined"
               sx={{
                 height: 20,
-                fontSize: 10,
-                color: "text.disabled",
-                borderColor: "divider",
-                bgcolor: "background.paper",
+                fontSize: 11,
+                color: "header.foreground",
+                borderColor: (theme: Theme) =>
+                  alpha(theme.palette.header.foreground, 0.5),
+                bgcolor: "transparent",
                 borderRadius: "4px",
                 pointerEvents: "none",
               }}
@@ -223,15 +257,14 @@ export default function HeaderBar({
             <Tooltip title="Documentation">
               <IconButton
                 size="small"
-                onClick={() => window.open(appDocumentationURL, "_blank")}
-                sx={{
-                  color: "text.secondary",
-                  "&:hover": {
-                    color: "primary.main",
-                    bgcolor: (theme: Theme) =>
-                      `${alpha(theme.palette.primary.main, 0.08)}`,
-                  },
-                }}
+                onClick={() =>
+                  window.open(
+                    appDocumentationURL,
+                    "_blank",
+                    "noopener,noreferrer",
+                  )
+                }
+                sx={headerIconSx}
                 aria-label="app-documentation-link"
               >
                 <HelpOutlineIcon fontSize="small" />
@@ -242,10 +275,7 @@ export default function HeaderBar({
           <Tooltip title="Settings">
             <IconButton
               size="small"
-              sx={{
-                color: "text.secondary",
-                "&:hover": { color: "text.primary", bgcolor: "action.hover" },
-              }}
+              sx={headerIconSx}
               aria-label="settings-button"
               aria-haspopup="dialog"
               onClick={() => setSettingsOpen(true)}

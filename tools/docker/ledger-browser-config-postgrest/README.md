@@ -1,13 +1,14 @@
 # Ledger Browser slim local backend (Postgres + PostgREST)
 
-Zero-Supabase, three-container backend for local development of the Cacti
-Ledger Browser:
+Zero-Supabase backend for local development of the Cacti Ledger Browser:
+the app configuration store (`gui_app_config` / `plugin_status`), served
+through the exact REST surface `supabase-js` expects.
 
-| Container | Port | Purpose |
-|-----------|------|---------|
-| `config-gateway` (nginx) | **8000** | publishes PostgREST under `/rest/v1/` — the exact REST surface `supabase-js` expects, so the browser works unchanged |
-| `config-db` (postgres 16) | 5432 | holds `gui_app_config` / `plugin_status`, **seeded with one example SATP Inspector instance** |
-| `example-gateway` (node) | **3013** | canned, read-only SATP Hermes gateway responses (completed / in-progress / failed+rollback sessions) with fresh timestamps |
+| Container | Host port | Purpose |
+|-----------|-----------|---------|
+| `config-gateway` (nginx) | **127.0.0.1:8000** | publishes PostgREST under `/rest/v1/`, with CORS limited to the ledger browser's own origins |
+| `config-api` (PostgREST) | — (internal) | REST API over the database |
+| `config-db` (Postgres 16) | — (internal) | holds `gui_app_config` / `plugin_status`, **seeded with one SATP Inspector instance without gateways** |
 
 ## Run
 
@@ -26,22 +27,39 @@ key (PostgREST runs without a JWT secret; every request is the
 corepack yarn workspace @hyperledger-cacti/cacti-ledger-browser start   # http://localhost:3001
 ```
 
-The home page shows the preloaded **SATP Inspector (example data)** instance;
-open it to see three sessions with KPI cards, the audit timeline, proofs,
-the failure lens and the JSON export — all served by the example gateway.
+The home page shows the preloaded **SATP Inspector** instance. Open it and
+either add your SATP Hermes gateways (for the plugin's docker compose:
+`http://localhost:3012`) or switch to **Demo** in the inspector's toolbar
+for a bundled example of two gateways and three transfers. Demo data lives
+in the app itself; outside demo mode the inspector only shows real data.
 
-## Going from example to real
+## Security model
 
-- Point the app instance at a real gateway via its configure dialog on the
-  home page (for the plugin's docker compose: `http://localhost:3012`).
-- Or delete the example row from the UI and add your own instances.
+This is a single-operator, local profile: the store has no authentication
+and the browser writes to it (adding and configuring apps). So:
+
+- the store is published on **127.0.0.1 only**, and
+- CORS only answers the ledger browser's own origins: `localhost` /
+  `127.0.0.1` on ports **3001** (dev server), **4173** (`vite preview`) and
+  **8080** (the Docker image). Other websites open in the same browser
+  cannot read or change the app configuration.
+
+Serving the browser on another host or port? Set `LEDGER_BROWSER_ALLOWED_HOSTS`
+(a `host:port` regular expression) when starting the stack:
+
+```sh
+LEDGER_BROWSER_ALLOWED_HOSTS='(localhost|127\.0\.0\.1):(3001|5173)' \
+  docker compose -f tools/docker/ledger-browser-config-postgrest/docker-compose.yml up -d
+```
+
+For a shared or remote deployment, use Supabase (Cloud or the `all-in-one`
+container) with authentication and RLS instead.
 
 ## Notes
 
-- Ports 8000/5432 conflict with the Supabase `all-in-one` container — run
-  one backend, not both. The all-in-one (or Supabase Cloud) remains the
-  right choice when you need Studio, auth or RLS against Supabase roles;
-  this profile is the slim, single-operator default.
+- Port 8000 conflicts with the Supabase `all-in-one` container — run one
+  backend, not both. The all-in-one (or Supabase Cloud) remains the right
+  choice when you need Studio, auth or RLS against Supabase roles.
 - The seeded row lives in `init/01-init.sql` (`ON CONFLICT DO NOTHING`, so
   restarting keeps your edits; `docker compose down -v` resets everything).
 - No RLS here: one role, localhost deployments. See

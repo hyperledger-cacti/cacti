@@ -18,6 +18,7 @@ import { satpHealthQuery } from "./queries";
 import type { SatpAppOptions, SatpQueryOptions } from "./types";
 import { useSatpGatewayContextSafe } from "./context/GatewayContext";
 import { useSatpPolling } from "./context/PollingContext";
+import { primaryInstanceGatewayUrl } from "./gateways";
 
 /**
  * Suggested gateway URL (the Hermes OAPI default port). Only ever shown as a
@@ -66,7 +67,11 @@ export function useSatpOptions(): SatpQueryOptions {
       context?.gatewayUrl ||
       fallbackSatpGatewayUrl(),
     ...(counterpartyGatewayUrl ? { counterpartyGatewayUrl } : {}),
-    prometheusUrl: context?.prometheusUrl || fallbacks.satpPrometheusUrl,
+    // Demo mode has no Prometheus: never mix the instance's real metrics
+    // into the demo views.
+    prometheusUrl: gatewayCtx?.demoMode
+      ? undefined
+      : context?.prometheusUrl || fallbacks.satpPrometheusUrl,
     ...(polling
       ? { polling: { paused: polling.paused, intervalMs: polling.intervalMs } }
       : {}),
@@ -84,10 +89,12 @@ export function useSatpAppStatus(
   const options: SatpQueryOptions = instanceOptions
     ? {
         ...instanceOptions,
-        gatewayUrl: instanceOptions.gatewayUrl || fallbackSatpGatewayUrl(),
+        gatewayUrl:
+          primaryInstanceGatewayUrl(instanceOptions) ||
+          fallbackSatpGatewayUrl(),
       }
     : routeOptions;
-  const { isPending, data } = useQuery(satpHealthQuery(options));
+  const { isPending, isError, data } = useQuery(satpHealthQuery(options));
 
   if (!options.gatewayUrl) {
     return {
@@ -103,7 +110,9 @@ export function useSatpAppStatus(
 
   // Any successful healthcheck response means the gateway is reachable
   // (the gateway replies with { status: "AVAILABLE" }).
-  const isReachable = data !== undefined;
+  // react-query keeps the last good data when a refetch fails, so an
+  // outage after a successful check must not read as "reachable".
+  const isReachable = data !== undefined && !isError;
   return {
     isPending,
     isInitialized: isReachable,

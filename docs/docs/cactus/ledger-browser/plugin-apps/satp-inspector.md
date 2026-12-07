@@ -11,6 +11,10 @@ still uses Supabase to store the app instance configuration.)
 
 ## Features
 
+- **Live data | Demo** switch: demo mode shows a bundled example (two
+  gateways, three transfers, proofs and a failure case) without contacting
+  anything; outside it the inspector only shows real data from the
+  configured gateways. See the [demo guide](./satp-inspector-demo.md).
 - List SATP transfer sessions with their current status, substatus, protocol
   stage, ledger path, asset and last activity time. KPI cards (total,
   in-progress, completed, failed, rollbacks) double as outcome filters, the
@@ -136,13 +140,20 @@ the app shows an "Add your first gateway" card and sends no request until
 one is added. The app card on the home page says so instead of probing a
 default host.
 
+Viewer-added gateways and selections are kept per app instance in the
+browser until saved to the app configuration.
+
 The ledger browser connects to its configuration store once at start-up
 (no background retry loop). When the store is unreachable it shows a
-dismissible dialog and a banner with **Retry**; **Settings** (gear icon in
-the header, or **Change connection** in the dialog) shows where the store
-URL came from (built-in default, build, `config.js` or this browser) and
-lets a viewer point this browser at another store without redeploying. Viewer-added gateways and selections are
-kept per app instance in the browser until saved to the app configuration.
+dismissible dialog and a banner with **Retry**. **Change connection** in
+that dialog shows where the store URL came from (built-in default, build,
+`config.js` or this browser) and lets a viewer point this browser at another
+store without redeploying.
+
+The **Settings** gear in the header holds overall UI preferences only:
+light, dark or system theme (following the Cacti design system) and a reset
+of this browser's saved preferences. Application settings, such as gateway
+URLs, live in each app's own configuration.
 
 ## Data Sources
 

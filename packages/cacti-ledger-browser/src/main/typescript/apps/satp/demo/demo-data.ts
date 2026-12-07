@@ -1,39 +1,90 @@
 /**
- * Example SATP Hermes gateways for the slim local profile: serve canned,
- * read-only responses on the same REST paths the real gateway OAPI uses
- * (prefix `/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes`). Data is
- * generated per request with now-relative timestamps so the UI shows fresh
- * relative ages ("2m ago") instead of frozen dates.
- *
- * One script, two gateways (pick with GATEWAY_SIDE):
- *  - GATEWAY_SIDE=origin       (port 3013) the gateway that starts transfers
- *                               (SATP client side, snapshot role 1)
- *  - GATEWAY_SIDE=destination  (port 3014) its counterparty
- *                               (SATP server side, snapshot role 2)
- * Both log the same session IDs, each with the messages of its own side, so
- * the inspector's cross-gateway view shows a real two-sided flow.
+ * Bundled demo data of the SATP inspector's demo mode: two gateways of the
+ * same transfers - the origin (SATP client side, snapshot role 1) and its
+ * counterparty (server side, role 2) - each logging the messages of its own
+ * side. Timestamps are relative to "now", so ages stay fresh.
  *
  * Sessions:
  *  - example-besu-fabric-completed  DONE on both sides, verified proofs
- *  - example-besu-fabric-ongoing    origin ahead, destination still in stage 2
+ *  - example-besu-fabric-ongoing    origin ahead, destination in stage 2
  *  - example-eth-polygon-failed     rejected in stage 2 with SATP error
- *                                   err_2.2.8 (asset already locked); the
- *                                   destination of this one is a third
- *                                   gateway that is not running, so it is
- *                                   only seen on the origin
+ *                                   err_2.2.8 (asset already locked); its
+ *                                   destination is a third gateway that is
+ *                                   not part of the demo, so only the origin
+ *                                   knows it
+ *
+ * Demo gateways use the reserved `.invalid` TLD (RFC 2606): the addresses
+ * can never resolve, and the API client serves them from this module
+ * without any network request.
  */
-import { createServer } from "node:http";
+import type {
+  SatpAuditEntry,
+  SatpGatewayEndpoint,
+  SatpSessionProof,
+  SatpSessionStatusResponse,
+} from "../types";
 
-const PREFIX = "/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes";
-const SIDE =
-  process.env.GATEWAY_SIDE === "destination" ? "destination" : "origin";
-const PORT = Number(process.env.PORT ?? (SIDE === "origin" ? 3013 : 3014));
-/** proto `session.Type`: 1 = CLIENT (starts the transfer), 2 = SERVER. */
-const ROLE = SIDE === "origin" ? 1 : 2;
+export type DemoSide = "origin" | "destination";
+
+export const DEMO_GATEWAY_URLS: Record<DemoSide, string> = {
+  origin: "https://demo-origin.satp.invalid",
+  destination: "https://demo-destination.satp.invalid",
+};
+
+export const DEMO_GATEWAYS: SatpGatewayEndpoint[] = [
+  {
+    id: "demo-origin",
+    name: "Demo origin gateway",
+    url: DEMO_GATEWAY_URLS.origin,
+    description: "Bundled demo data: the gateway that starts the transfers",
+    source: "demo",
+  },
+  {
+    id: "demo-destination",
+    name: "Demo destination gateway",
+    url: DEMO_GATEWAY_URLS.destination,
+    description: "Bundled demo data: the counterparty gateway",
+    source: "demo",
+  },
+];
+
+/** Which demo gateway a URL addresses, if any. */
+export function demoSideOf(url?: string): DemoSide | undefined {
+  if (!url) {
+    return undefined;
+  }
+  const normalized = url.trim().replace(/\/+$/, "").toLowerCase();
+  return (Object.keys(DEMO_GATEWAY_URLS) as DemoSide[]).find(
+    (side) => DEMO_GATEWAY_URLS[side] === normalized,
+  );
+}
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
-const besuAsset = (owner, amount) => ({
+/** proto `session.Type`: 1 = CLIENT (starts the transfer), 2 = SERVER. */
+const ROLE: Record<DemoSide, number> = { origin: 1, destination: 2 };
+
+interface DemoEvent {
+  type: string;
+  side: DemoSide | "both";
+  state: number;
+  offsetMs: number;
+  claims?: Record<string, unknown>;
+  extra?: Record<string, unknown>;
+  proof?: { tag: string; description: string; messageType: string };
+}
+
+interface DemoSession {
+  id: string;
+  ageMs: number;
+  onlyOn?: DemoSide;
+  status: Partial<Record<DemoSide, [string, string, string]>>;
+  snapshotBase: Record<string, unknown>;
+  events: DemoEvent[];
+}
+
+const besuAsset = (owner: string, amount: string) => ({
   tokenId: "SATPToken",
   referenceId: "example-ref-1",
   tokenType: "TOKEN_TYPE_NONSTANDARD_FUNGIBLE",
@@ -43,7 +94,8 @@ const besuAsset = (owner, amount) => ({
   contractAddress: "0x5fbdb2315678afecb367f032d93f642f64180aa3",
   networkId: { id: "BesuLedgerTestNetwork", type: "BESU_2X" },
 });
-const fabricAsset = (owner, amount) => ({
+
+const fabricAsset = (owner: string, amount: string) => ({
   tokenId: "SATPToken",
   referenceId: "example-ref-1",
   tokenType: "TOKEN_TYPE_NONSTANDARD_FUNGIBLE",
@@ -55,11 +107,7 @@ const fabricAsset = (owner, amount) => ({
   networkId: { id: "FabricLedgerTestNetwork", type: "FABRIC_2" },
 });
 
-/**
- * `side`: which gateway logs the message - "origin" (client side),
- * "destination" (server side) or "both".
- */
-const sessions = [
+const SESSIONS: DemoSession[] = [
   {
     id: "example-besu-fabric-completed",
     ageMs: 3 * HOUR,
@@ -300,32 +348,75 @@ const sessions = [
   },
 ];
 
-const visibleSessions = sessions.filter(
-  (session) => !session.onlyOn || session.onlyOn === SIDE,
-);
-
-function eventsOf(session) {
-  return session.events.filter(
-    (event) => event.side === "both" || event.side === SIDE,
+function sessionsOn(side: DemoSide): DemoSession[] {
+  return SESSIONS.filter(
+    (session) => !session.onlyOn || session.onlyOn === side,
   );
 }
 
-function iso(ms) {
-  return new Date(ms).toISOString();
+function eventsOn(session: DemoSession, side: DemoSide): DemoEvent[] {
+  return session.events.filter(
+    (event) => event.side === "both" || event.side === side,
+  );
 }
 
-function auditEntries(now) {
-  const entries = [];
-  for (const session of visibleSessions) {
+/** Deterministic hex stand-in for a message hash or signature. */
+function hexOf(text: string, length = 40): string {
+  let out = "";
+  for (let i = 0; out.length < length; i++) {
+    out += text
+      .charCodeAt(i % text.length)
+      .toString(16)
+      .padStart(2, "0");
+  }
+  return `0x${out.slice(0, length)}`;
+}
+
+export function demoSessionIds(side: DemoSide): string[] {
+  return sessionsOn(side).map((session) => session.id);
+}
+
+export function demoSupportedLedgers(side: DemoSide): string[] {
+  return side === "origin" ? ["BESU", "ETHEREUM"] : ["FABRIC", "POLYGON"];
+}
+
+/** `/status` of a session, or `undefined` when this gateway does not know it. */
+export function demoStatus(
+  side: DemoSide,
+  sessionId: string,
+  now = Date.now(),
+): SatpSessionStatusResponse | undefined {
+  const session = sessionsOn(side).find(
+    (candidate) => candidate.id === sessionId,
+  );
+  const status = session?.status[side];
+  if (!session || !status) {
+    return undefined;
+  }
+  const [state, substatus, stage] = status;
+  return {
+    status: state,
+    substatus,
+    stage,
+    step: eventsOn(session, side).at(-1)?.type ?? "",
+    startTime: new Date(now - session.ageMs - 32 * MINUTE).toISOString(),
+  };
+}
+
+/** `/audit` entries of one gateway (claims and errors persist once set). */
+export function demoAuditEntries(
+  side: DemoSide,
+  now = Date.now(),
+): SatpAuditEntry[] {
+  const entries: SatpAuditEntry[] = [];
+  for (const session of sessionsOn(side)) {
     const endMs = now - session.ageMs;
-    let carried = {};
-    eventsOf(session).forEach((event, index) => {
+    let carried: Record<string, unknown> = {};
+    eventsOn(session, side).forEach((event, index) => {
       const timestamp = endMs + event.offsetMs;
-      // Like the real SessionData, claims and error fields persist in the
-      // snapshots of later steps once set.
       carried = { ...carried, ...(event.claims ?? {}), ...(event.extra ?? {}) };
       entries.push({
-        auditEntryId: `${SIDE}-${session.id}-${index + 1}`,
+        auditEntryId: `${side}-${session.id}-${index + 1}`,
         timestamp,
         session: {
           sessionId: session.id,
@@ -343,10 +434,10 @@ function auditEntries(now) {
             id: session.id,
             ...session.snapshotBase,
             ...carried,
-            role: ROLE,
+            role: ROLE[side],
             state: event.state,
             lastSequenceNumber: index + 1,
-            lastMessageHash: `0x${Buffer.from(`${SIDE}:${session.id}:${index}`).toString("hex").slice(0, 40)}`,
+            lastMessageHash: hexOf(`${side}:${session.id}:${index}`),
           }),
         },
       });
@@ -355,13 +446,17 @@ function auditEntries(now) {
   return entries;
 }
 
-function proofsOf(sessionIds) {
-  const proofs = [];
-  for (const session of visibleSessions) {
+/** Signature-verified proofs (`/proofs`) of the given sessions. */
+export function demoProofs(
+  side: DemoSide,
+  sessionIds: string[],
+): SatpSessionProof[] {
+  const proofs: SatpSessionProof[] = [];
+  for (const session of sessionsOn(side)) {
     if (!sessionIds.includes(session.id)) {
       continue;
     }
-    eventsOf(session).forEach((event, index) => {
+    eventsOn(session, side).forEach((event, index) => {
       if (!event.proof) {
         return;
       }
@@ -373,97 +468,9 @@ function proofsOf(sessionIds) {
           sequence: index + 1,
         },
         claim: JSON.stringify(event.claims ?? {}),
-        signedClaim: `0x${Buffer.from(`sig:${SIDE}:${session.id}:${event.proof.tag}`).toString("hex")}`,
+        signedClaim: hexOf(`sig:${side}:${session.id}:${event.proof.tag}`, 64),
       });
     });
   }
   return proofs;
 }
-
-function statusResponse(session, now) {
-  const [status, substatus, stage] = session.status[SIDE];
-  return {
-    status,
-    substatus,
-    stage,
-    step: eventsOf(session).at(-1)?.type ?? "",
-    startTime: iso(now - session.ageMs - 32 * MINUTE),
-  };
-}
-
-const server = createServer((request, response) => {
-  // The browser calls this origin from the ledger browser origin.
-  response.setHeader("Access-Control-Allow-Origin", "*");
-  response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  response.setHeader("Access-Control-Allow-Headers", "*");
-  if (request.method === "OPTIONS") {
-    response.writeHead(204);
-    response.end();
-    return;
-  }
-
-  const url = new URL(request.url, `http://localhost:${PORT}`);
-  const now = Date.now();
-  const path = url.pathname;
-
-  const send = (code, body) => {
-    response.writeHead(code, { "Content-Type": "application/json" });
-    response.end(JSON.stringify(body));
-  };
-
-  if (request.method !== "GET") {
-    send(405, { message: "example gateway is read-only" });
-    return;
-  }
-  if (path === `${PREFIX}/healthcheck`) {
-    send(200, { status: "AVAILABLE" });
-    return;
-  }
-  if (path === `${PREFIX}/get-sessions-ids`) {
-    send(
-      200,
-      visibleSessions.map((session) => session.id),
-    );
-    return;
-  }
-  if (path === `${PREFIX}/supported-ledgers`) {
-    send(200, {
-      supportedLedgers:
-        SIDE === "origin" ? ["BESU", "ETHEREUM"] : ["FABRIC", "POLYGON"],
-    });
-    return;
-  }
-  if (path === `${PREFIX}/status`) {
-    const sessionId = url.searchParams.get("SessionID");
-    const session = visibleSessions.find(
-      (candidate) => candidate.id === sessionId,
-    );
-    if (!session) {
-      send(404, { message: `unknown session ${sessionId}` });
-      return;
-    }
-    send(200, statusResponse(session, now));
-    return;
-  }
-  if (path === `${PREFIX}/audit`) {
-    send(200, { auditEntries: { entries: auditEntries(now) } });
-    return;
-  }
-  if (path === `${PREFIX}/proofs`) {
-    const ids = (url.searchParams.get("sessionIds") ?? "")
-      .split(",")
-      .map((id) => id.trim())
-      .filter(Boolean);
-    if (ids.length === 0) {
-      send(400, { message: "sessionIds query parameter is required" });
-      return;
-    }
-    send(200, { proofs: proofsOf(ids) });
-    return;
-  }
-  send(404, { message: `no such endpoint: ${path}` });
-});
-
-server.listen(PORT, () => {
-  console.log(`example SATP ${SIDE} gateway listening on :${PORT}`);
-});

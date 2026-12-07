@@ -18,6 +18,11 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import SensorsIcon from "@mui/icons-material/Sensors";
+import SlideshowOutlinedIcon from "@mui/icons-material/SlideshowOutlined";
 import { alpha } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -93,6 +98,19 @@ export function GatewayHealthBadge({ url }: { url: string }) {
 }
 
 function SourceChip({ gateway }: { gateway: SatpGatewayEndpoint }) {
+  if (gateway.source === "demo") {
+    return (
+      <Tooltip title="Bundled demo data (no network)">
+        <Chip
+          size="small"
+          label="Demo"
+          variant="outlined"
+          color="primary"
+          sx={{ height: 20, fontSize: 11 }}
+        />
+      </Tooltip>
+    );
+  }
   return gateway.source === "config" ? (
     <Tooltip title="Stored in the app configuration (shared by every viewer)">
       <Chip
@@ -122,8 +140,13 @@ function SourceChip({ gateway }: { gateway: SatpGatewayEndpoint }) {
 function useSaveGatewaysToConfig(options?: SatpAppOptions) {
   const queryClient = useQueryClient();
   const { showNotification } = useNotification();
-  const { appInstanceId, gateways, counterpartyGatewayUrl } =
-    useSatpGatewayContext();
+  const {
+    appInstanceId,
+    gateways,
+    counterpartyGatewayUrl,
+    activeGatewayUrl,
+    demoMode,
+  } = useSatpGatewayContext();
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -144,6 +167,7 @@ function useSaveGatewaysToConfig(options?: SatpAppOptions) {
           stored,
           gateways,
           counterpartyGatewayUrl,
+          activeGatewayUrl,
         ),
       });
     },
@@ -157,7 +181,8 @@ function useSaveGatewaysToConfig(options?: SatpAppOptions) {
   });
 
   return {
-    canSave: Boolean(appInstanceId),
+    // Demo gateways are never written to the app configuration.
+    canSave: Boolean(appInstanceId) && !demoMode,
     hasUnsaved: gateways.some((gw) => gw.source === "user"),
     save: () => mutation.mutate(),
     saving: mutation.isPending,
@@ -182,6 +207,7 @@ export function ManageGatewaysDialog({
     setCounterpartyGatewayUrl,
     addGateway,
     removeGateway,
+    demoMode,
   } = useSatpGatewayContext();
   const { canSave, hasUnsaved, save, saving } =
     useSaveGatewaysToConfig(options);
@@ -353,50 +379,59 @@ export function ManageGatewaysDialog({
 
           <Divider />
 
-          <Box>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>
-              Add a gateway
-            </Typography>
-            <Stack spacing={1.5}>
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-                <TextField
-                  size="small"
-                  label="Name"
-                  placeholder="e.g. Destination gateway"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  sx={{ flex: 1 }}
-                />
-                <TextField
-                  size="small"
-                  label="Gateway OAPI (REST) URL"
-                  placeholder="http://localhost:4110"
-                  value={newUrl}
-                  onChange={(e) => setNewUrl(e.target.value)}
-                  error={Boolean(errorMsg)}
-                  helperText={errorMsg}
-                  sx={{ flex: 1.5 }}
-                />
-              </Stack>
-              <TextField
-                size="small"
-                label="Description (optional)"
-                value={newDesc}
-                onChange={(e) => setNewDesc(e.target.value)}
-                fullWidth
-              />
-              <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                <Button
-                  variant="outlined"
-                  startIcon={<AddIcon />}
-                  onClick={handleAdd}
-                  disabled={!newUrl.trim()}
-                >
-                  Add gateway
-                </Button>
+          {demoMode ? (
+            <Alert severity="info">
+              Demo mode shows the bundled demo gateways only. Switch to{" "}
+              <strong>Live data</strong> to add and save your own gateways.
+            </Alert>
+          ) : (
+            <>
+              <Box>
+                <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                  Add a gateway
+                </Typography>
+                <Stack spacing={1.5}>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+                    <TextField
+                      size="small"
+                      label="Name"
+                      placeholder="e.g. Destination gateway"
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      sx={{ flex: 1 }}
+                    />
+                    <TextField
+                      size="small"
+                      label="Gateway OAPI (REST) URL"
+                      placeholder="http://localhost:4110"
+                      value={newUrl}
+                      onChange={(e) => setNewUrl(e.target.value)}
+                      error={Boolean(errorMsg)}
+                      helperText={errorMsg}
+                      sx={{ flex: 1.5 }}
+                    />
+                  </Stack>
+                  <TextField
+                    size="small"
+                    label="Description (optional)"
+                    value={newDesc}
+                    onChange={(e) => setNewDesc(e.target.value)}
+                    fullWidth
+                  />
+                  <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+                    <Button
+                      variant="outlined"
+                      startIcon={<AddIcon />}
+                      onClick={handleAdd}
+                      disabled={!newUrl.trim()}
+                    >
+                      Add gateway
+                    </Button>
+                  </Box>
+                </Stack>
               </Box>
-            </Stack>
-          </Box>
+            </>
+          )}
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 1.5, justifyContent: "space-between" }}>
@@ -557,6 +592,36 @@ function GatewaySelect({
  * from, the counterparty of the transfer, live polling controls, and the
  * gateway manager.
  */
+/**
+ * "Live data | Demo" switch. Demo mode shows a bundled example (two
+ * gateways, three sessions) without contacting anything; live data shows
+ * only the instance's real gateways.
+ */
+export function DataModeTabs() {
+  const { demoMode, setDemoMode } = useSatpGatewayContext();
+  return (
+    <ToggleButtonGroup
+      exclusive
+      size="small"
+      value={demoMode ? "demo" : "live"}
+      onChange={(_, next: "live" | "demo" | null) =>
+        next && setDemoMode(next === "demo")
+      }
+      aria-label="data source"
+      sx={{ "& .MuiToggleButton-root": { whiteSpace: "nowrap", px: 1.5 } }}
+    >
+      <ToggleButton value="live" aria-label="live data">
+        <SensorsIcon fontSize="small" sx={{ mr: 0.75 }} />
+        Live data
+      </ToggleButton>
+      <ToggleButton value="demo" aria-label="demo mode">
+        <SlideshowOutlinedIcon fontSize="small" sx={{ mr: 0.75 }} />
+        Demo
+      </ToggleButton>
+    </ToggleButtonGroup>
+  );
+}
+
 export default function SatpGatewayToolbar({
   options,
 }: {
@@ -568,6 +633,8 @@ export default function SatpGatewayToolbar({
     gateways,
     setActiveGatewayUrl,
     setCounterpartyGatewayUrl,
+    demoMode,
+    setDemoMode,
   } = useSatpGatewayContext();
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -586,16 +653,44 @@ export default function SatpGatewayToolbar({
           borderColor: "divider",
         }}
       >
-        <Stack
-          direction={{ xs: "column", lg: "row" }}
-          alignItems={{ xs: "stretch", lg: "center" }}
-          justifyContent="space-between"
-          spacing={1.5}
-        >
+        <Stack spacing={1.5}>
+          {/* Row 1: data source on the left, live controls on the right. */}
           <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1.5}
-            alignItems={{ xs: "stretch", sm: "center" }}
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            flexWrap="wrap"
+            rowGap={1}
+            columnGap={1.5}
+          >
+            <DataModeTabs />
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              justifyContent="flex-end"
+              flexWrap="wrap"
+              rowGap={1}
+            >
+              <PollingControls />
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<TuneIcon />}
+                onClick={() => setDialogOpen(true)}
+              >
+                Manage gateways ({gateways.length})
+              </Button>
+            </Stack>
+          </Stack>
+
+          {/* Row 2: which gateways the views read from. */}
+          <Stack
+            direction="row"
+            alignItems="center"
+            flexWrap="wrap"
+            rowGap={1.5}
+            columnGap={1.5}
           >
             <Stack direction="row" spacing={1} alignItems="center">
               <GatewaySelect
@@ -621,27 +716,29 @@ export default function SatpGatewayToolbar({
               </Stack>
             )}
           </Stack>
-
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            justifyContent="flex-end"
-            flexWrap="wrap"
-            rowGap={1}
-          >
-            <PollingControls />
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<TuneIcon />}
-              onClick={() => setDialogOpen(true)}
-            >
-              Manage gateways ({gateways.length})
-            </Button>
-          </Stack>
         </Stack>
       </Card>
+
+      {demoMode && (
+        <Alert
+          severity="info"
+          sx={{ mt: 1.5 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => setDemoMode(false)}
+              sx={{ whiteSpace: "nowrap" }}
+            >
+              Back to live data
+            </Button>
+          }
+        >
+          Demo mode: a bundled example of two gateways and three transfers.
+          Nothing is contacted and nothing is saved; your own gateways are
+          untouched.
+        </Alert>
+      )}
 
       <ManageGatewaysDialog
         open={dialogOpen}

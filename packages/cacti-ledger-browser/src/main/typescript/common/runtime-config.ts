@@ -344,6 +344,11 @@ export function parseConnectionOverride(
   return result;
 }
 
+/** The connection override saved in this browser (validated), or `{}`. */
+export function getStoredConnectionOverride(): LedgerBrowserConnectionOverride {
+  return readStoredConnectionOverride();
+}
+
 function readStoredConnectionOverride(): LedgerBrowserConnectionOverride {
   try {
     return parseConnectionOverride(

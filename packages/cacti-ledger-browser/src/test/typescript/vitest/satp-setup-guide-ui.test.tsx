@@ -104,7 +104,11 @@ describe("SetupGuideLink", () => {
     expect(button).toBeInTheDocument();
 
     await userEvent.click(button);
-    expect(windowOpen).toHaveBeenCalledWith(SATP_APP_SETUP_GUIDE_URL, "_blank");
+    expect(windowOpen).toHaveBeenCalledWith(
+      SATP_APP_SETUP_GUIDE_URL,
+      "_blank",
+      "noopener,noreferrer",
+    );
   });
 
   it("supports a custom label", () => {
@@ -221,7 +225,11 @@ describe("SessionsPage empty/error state setup guide link", () => {
     // ... and links to the setup guide.
     const guide = await screen.findByRole("button", { name: /setup guide/i });
     await userEvent.click(guide);
-    expect(windowOpen).toHaveBeenCalledWith(SATP_APP_SETUP_GUIDE_URL, "_blank");
+    expect(windowOpen).toHaveBeenCalledWith(
+      SATP_APP_SETUP_GUIDE_URL,
+      "_blank",
+      "noopener,noreferrer",
+    );
   });
 
   it("renders the setup guide link when the gateway answers with zero sessions", async () => {

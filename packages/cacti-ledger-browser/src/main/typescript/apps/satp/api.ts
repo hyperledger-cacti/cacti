@@ -27,6 +27,8 @@ import {
   type SatpSessionStatusResponse,
   type SatpSupportedLedgersResponse,
 } from "./types";
+import { demoSideOf } from "./demo/demo-data";
+import { DemoSatpAdminApi } from "./demo/demo-api";
 
 /**
  * Endpoint prefix of the SATP Hermes gateway OAPI (paths from the plugin's
@@ -34,12 +36,29 @@ import {
  */
 const SATP_OAPI_PREFIX = "/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes";
 
+/** The admin endpoints the inspector reads (real gateway or demo data). */
+export interface SatpAdminApi {
+  getHealthCheck(): Promise<AxiosResponse<SatpHealthcheckResponse>>;
+  getSessionIds(): Promise<AxiosResponse<string[]>>;
+  getStatus(
+    sessionId: string,
+  ): Promise<AxiosResponse<SatpSessionStatusResponse>>;
+  getSupportedLedgers(): Promise<AxiosResponse<SatpSupportedLedgersResponse>>;
+  performAudit(
+    startTimestamp: string,
+    endTimestamp?: string,
+  ): Promise<AxiosResponse<SatpAuditResponse>>;
+  getSessionProofs(
+    sessionIds: string[],
+  ): Promise<AxiosResponse<SatpSessionProofsResponse>>;
+}
+
 /**
  * Minimal typed axios client for the admin endpoints of the SATP Hermes
  * gateway OAPI. Only GET endpoints; query parameters are per the OpenAPI
  * spec (note the capitalized `SessionID`).
  */
-export class SatpGatewayAdminApi {
+export class SatpGatewayAdminApi implements SatpAdminApi {
   private readonly basePath: string;
 
   constructor(options: { basePath?: string } = {}) {
@@ -118,19 +137,23 @@ export class SatpGatewayAdminApi {
  */
 export function createSatpAdminApi(
   options: Pick<SatpAppOptions, "gatewayUrl">,
-): SatpGatewayAdminApi {
+): SatpAdminApi {
+  // Demo mode gateways (reserved `.invalid` addresses) are served from the
+  // bundled demo data: no network request ever leaves for them.
+  const demoSide = demoSideOf(options.gatewayUrl);
+  if (demoSide) {
+    return new DemoSatpAdminApi(demoSide);
+  }
   return new SatpGatewayAdminApi({ basePath: options.gatewayUrl });
 }
 
-export async function fetchSessionIds(
-  api: SatpGatewayAdminApi,
-): Promise<string[]> {
+export async function fetchSessionIds(api: SatpAdminApi): Promise<string[]> {
   const response = await api.getSessionIds();
   return response.data;
 }
 
 export async function fetchSessionStatus(
-  api: SatpGatewayAdminApi,
+  api: SatpAdminApi,
   sessionId: string,
 ): Promise<SatpSessionStatusResponse> {
   const response = await api.getStatus(sessionId);
@@ -138,7 +161,7 @@ export async function fetchSessionStatus(
 }
 
 export async function fetchAuditEntries(
-  api: SatpGatewayAdminApi,
+  api: SatpAdminApi,
   startTimestampMs: number,
   endTimestampMs?: number,
 ): Promise<SatpAuditEntry[]> {
@@ -154,7 +177,7 @@ export async function fetchAuditEntries(
  * (older gateway versions answer 404). Malformed entries are dropped.
  */
 export async function fetchSessionProofs(
-  api: SatpGatewayAdminApi,
+  api: SatpAdminApi,
   sessionIds: string[],
 ): Promise<SatpSessionProof[] | null> {
   try {
@@ -183,15 +206,13 @@ export async function fetchSessionProofs(
 }
 
 export async function fetchSupportedLedgers(
-  api: SatpGatewayAdminApi,
+  api: SatpAdminApi,
 ): Promise<string[]> {
   const response = await api.getSupportedLedgers();
   return response.data.supportedLedgers;
 }
 
-export async function fetchGatewayHealth(
-  api: SatpGatewayAdminApi,
-): Promise<string> {
+export async function fetchGatewayHealth(api: SatpAdminApi): Promise<string> {
   const response = await api.getHealthCheck();
   return response.data.status ?? "UNKNOWN";
 }
