@@ -73,7 +73,7 @@
     "axios": "patch:axios@npm%3A1.20.0#~/.yarn/patches/axios-npm-1.20.0-0de8ee0ccf.patch",
     "ethers": "6.8.1",
     "express": "5.1.0",
-    "http-proxy-middleware": "3.0.7",
+    "http-proxy-middleware": "3.0.11",
     "minimist": "1.2.8",
     "prom-client": "15.1.3",
     "run-time-error-cjs": "1.4.0",
