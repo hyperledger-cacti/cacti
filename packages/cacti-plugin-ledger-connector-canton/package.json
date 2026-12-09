@@ -31,6 +31,9 @@
     "dist/*"
   ],
   "scripts": {
+    "build:test-dar": "run-s 'build:test-dar:*'",
+    "build:test-dar:dar": "cd src/test/daml/asset && dpm build --output cacti-canton-test-asset.dar",
+    "build:test-dar:package-id": "dpm damlc inspect-dar --json src/test/daml/asset/cacti-canton-test-asset.dar | node -e \"let s='';process.stdin.on('data',(d)=>{s+=d}).on('end',()=>{process.stdout.write(JSON.stringify({mainPackageId:JSON.parse(s).main_package_id},null,2)+'\\\\n')})\" > src/test/daml/asset/cacti-canton-test-asset.json",
     "codegen": "yarn run --top-level run-s 'codegen:*'",
     "codegen:openapi": "npm run generate-sdk",
     "generate-sdk": "run-s 'generate-sdk:*'",
@@ -51,12 +54,14 @@
     "@hyperledger-cacti/cactus-core-api": "3.0.1",
     "axios": "patch:axios@npm%3A1.20.0#~/.yarn/patches/axios-npm-1.20.0-0de8ee0ccf.patch",
     "express": "5.1.0",
-    "http-errors-enhanced-cjs": "2.0.1"
+    "http-errors-enhanced-cjs": "2.0.1",
+    "yauzl": "3.4.0"
   },
   "devDependencies": {
     "@hyperledger-cacti/cactus-test-tooling": "3.0.1",
     "@openapitools/openapi-generator-cli": "2.7.0",
     "@types/express": "5.0.1",
+    "@types/yauzl": "2.10.3",
     "jest-extended": "7.0.0",
     "npm-run-all2": "6.1.2"
   },

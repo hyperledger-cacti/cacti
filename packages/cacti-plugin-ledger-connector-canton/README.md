@@ -140,6 +140,63 @@ can be raised to 1000. Set it to at most the participant's configured limit.
 If the participant still rejects a query, the connector answers HTTP 413 with
 `cantonErrorCode: "JSON_API_MAXIMUM_LIST_ELEMENTS_NUMBER_REACHED"`.
 
+## DAR deployment
+
+`deployContract()` (REST: `deploy-dar`) uploads a DAR to the participant,
+vets its packages, and returns the main package ID. The caller supplies that
+ID, which Daml tooling reports for a built DAR:
+
+```shell
+dpm damlc inspect-dar --json my-model-1.0.0.dar | jq -r .main_package_id
+```
+
+```typescript
+const { packageId } = await connector.deployContract({
+  darBase64: readFileSync("my-model-1.0.0.dar").toString("base64"),
+  packageId: mainPackageId,
+});
+// Commands can then pin the deployed package with
+// `${packageId}:Module:Template`.
+```
+
+Active-contract filters take the package name
+(`#package-name:Module:Template`); the contracts they return carry the
+template ID resolved to the package ID.
+
+The Ledger API upload response does not contain the package ID, and the
+Wallet SDK's upload takes it as an input, so the connector does the same.
+Before uploading, it reads only the DAR's `META-INF/MANIFEST.MF` and answers
+HTTP 400 unless `packageId` is the one in the manifest's `Main-Dalf`, which
+damlc names `<name>-<version>-<packageId>.dalf`. This stops a dependency
+bundled in the DAR, or a package deployed earlier, from being reported as
+the DAR's main package. The participant validates the rest of the archive.
+
+After the upload, the connector confirms through the Ledger API
+(`POST /v2/package-vetting/list`) that this participant has vetted the
+package now, on `synchronizerId` when one is given and otherwise on any of
+its synchronizers. Vetting counts only while the connector's clock is inside
+its validity interval (`validFromInclusive`, `validUntilExclusive`). The
+connector answers HTTP 409 when the package is not vetted, for example
+because a different package with the same name and version is already
+vetted, and HTTP 503 when vetting cannot be confirmed yet: the participant's
+answer is too long, or the vetting starts later. Uploading the same DAR again
+is idempotent.
+
+A Wallet SDK injected through `walletSdkFactory` may leave out
+`ledger.dar` and `packages`, which only deployment uses; `deployContract()`
+then fails with HTTP 501.
+
+The Canton user of the connector must have the `participant_admin` right.
+Decoded DARs are limited to `maxDarBytes` (default 16 MiB, maximum 32 MiB).
+REST callers send the DAR base64-encoded, at 4/3 of its size, and the Cacti
+API server (`cactus-cmd-api-server`) parses JSON bodies up to 50 MB, so the
+maximum fits through it; a custom server needs a JSON body limit of at least
+4/3 of `maxDarBytes`. At most `maxConcurrentDeployments` deployments
+(default 2, maximum 8) run at once, and further requests fail with HTTP 503
+before their DAR is decoded. A deployment keeps its slot until its upload
+settles, even after the request times out, because the Wallet SDK cannot
+cancel an upload; this bounds the memory that deployments hold.
+
 ## Errors
 
 Connector validation errors are returned as HTTP 400, 403, or 413. Rejections
@@ -171,7 +228,9 @@ REST operations require these distinct scopes:
 
 - `write:canton-transactions` for submitting commands;
 - `read:canton-contracts` for active-contract queries;
-- `read:canton-parties` for party discovery.
+- `read:canton-parties` for party discovery;
+- `deploy:canton-packages` for DAR deployment, which changes the Daml code
+  available to every party on the participant.
 
 The OpenAPI specification endpoint requires no scope, as in other Cacti
 plugins.
@@ -236,17 +295,21 @@ generate a new `commandId` for a retry, and do not retry after the
 deduplication period has elapsed without first checking the ledger, for
 example with `getActiveContracts()`.
 
-The first version intentionally uses participant-hosted signing through the
-Wallet SDK. External signing, DAR deployment, and ledger-event streaming are
-planned as separate increments of issue #4700.
+The connector uses participant-hosted signing through the Wallet SDK.
+External signing and ledger-event streaming are planned as separate
+increments.
 
 ## TestNet integration
 
 See [TestNet setup and opt-in integration tests](https://github.com/hyperledger-cacti/cacti/blob/main/packages/cacti-plugin-ledger-connector-canton/docs/testnet.md) for
 participant onboarding, synchronizer connectivity, Ledger API credentials,
 test funds, and the smoke-test configuration. Live TestNet tests require
-operator-provided access and are skipped in ordinary CI; write coverage is an
-explicit placeholder pending an approved model and cleanup workflow.
+operator-provided access and are skipped in ordinary CI.
+
+The test DAR lives in `src/test/daml/asset`, next to its Daml source and
+`cacti-canton-test-asset.json`, which records its main package ID. Rebuild
+both with `yarn build:test-dar`; this requires the Daml package manager
+(`dpm`) with the SDK version pinned in `daml.yaml`.
 
 ## Contributing
 
