@@ -4,7 +4,7 @@ This directory contains comprehensive documentation and high-quality architectur
 
 ## 📖 Guides and Examples
 
-- [SATP Cross-Chain Transfer over Chainlink CCIP Lane](./ccip-lane-transfer-example.md) - Complete two-gateway walkthrough, CCIP router lifecycle evidence logging, and configuration reference.
+- [SATP Cross-Chain Transfer over Chainlink CCIP Lane (Proposed)](./ccip-lane-transfer-example.md) - Proposed two-gateway design walkthrough, CCIP lifecycle mapping, and configuration reference using current SATP Hermes APIs.
 
 ## 📊 Architecture Diagrams
 
@@ -13,7 +13,9 @@ Professional Mermaid diagrams showing the complete SATP Hermes architecture. All
 ### Available Formats
 
 #### 🎨 **SVG** - Web-optimized vector graphics (2x scale, 19-73 KB)
+
 #### 📄 **PDF** - Print-ready documents (3x scale, 46-140 KB, white background)
+
 #### 🖼️ **PNG** - 4K raster images (3840px width, ultra high-res)
 
 ### Architecture Overview Diagrams
@@ -38,13 +40,13 @@ Professional Mermaid diagrams showing the complete SATP Hermes architecture. All
 
 ### Color Palette (High Contrast)
 
-| Component | Color | Hex | Visibility |
-|-----------|-------|-----|------------|
-| Entry Points | Bright Emerald | `#22c55e` | White text, 4px borders |
-| Core Services | Medium Green | `#4ade80` | Dark text, high contrast |
-| Cross-Chain | Light Green | `#86efac` | Visible connections |
-| Data Layer | Pale Green | `#bbf7d0` | Subtle hierarchy |
-| Protocol Stages | Ice Green | `#dcfce7` | Light backgrounds |
+| Component       | Color          | Hex       | Visibility               |
+| --------------- | -------------- | --------- | ------------------------ |
+| Entry Points    | Bright Emerald | `#22c55e` | White text, 4px borders  |
+| Core Services   | Medium Green   | `#4ade80` | Dark text, high contrast |
+| Cross-Chain     | Light Green    | `#86efac` | Visible connections      |
+| Data Layer      | Pale Green     | `#bbf7d0` | Subtle hierarchy         |
+| Protocol Stages | Ice Green      | `#dcfce7` | Light backgrounds        |
 
 **Features:** 4px borders • White text on dark BG • Light green lines (#86efac) • Rounded corners • Works on light/dark themes
 
@@ -122,22 +124,23 @@ yarn docs:diagrams
 ```
 
 **Resources:**
+
 - [Mermaid Docs](https://mermaid.js.org/)
 - [Flowchart Syntax](https://mermaid.js.org/syntax/flowchart.html)
 - [Sequence Diagrams](https://mermaid.js.org/syntax/sequenceDiagram.html)
 
 ## 📚 Available Scripts
 
-| Script | Output | Description |
-|--------|--------|-------------|
-| `docs:diagrams` | SVG | Web-optimized (2x scale) |
-| `docs:diagrams:png` | PNG | 4K high-res (3840px) |
-| `docs:diagrams:pdf` | PDF | Print-ready (3x scale) |
-| `docs:diagrams:all` | All | SVG + PNG + PDF |
-| `docs:generate` | TypeDoc | Complete docs + diagrams |
-| `docs:serve` | Server | http://localhost:8080 |
-| `docs:validate` | Check | Documentation completeness |
-| `docs:build` | Full | Clean + generate + validate |
+| Script              | Output  | Description                 |
+| ------------------- | ------- | --------------------------- |
+| `docs:diagrams`     | SVG     | Web-optimized (2x scale)    |
+| `docs:diagrams:png` | PNG     | 4K high-res (3840px)        |
+| `docs:diagrams:pdf` | PDF     | Print-ready (3x scale)      |
+| `docs:diagrams:all` | All     | SVG + PNG + PDF             |
+| `docs:generate`     | TypeDoc | Complete docs + diagrams    |
+| `docs:serve`        | Server  | http://localhost:8080       |
+| `docs:validate`     | Check   | Documentation completeness  |
+| `docs:build`        | Full    | Clean + generate + validate |
 
 ## 🚀 Quick Tips
 

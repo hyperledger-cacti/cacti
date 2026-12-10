@@ -1,20 +1,22 @@
-# SATP Hermes Cross-Chain Transfer over Chainlink CCIP Lane
+# SATP Hermes Cross-Chain Transfer over Chainlink CCIP Lane (Proposed)
 
-This guide demonstrates a two-gateway asset transfer using the Secure Asset Transfer Protocol (SATP) Hermes architecture routed over a Chainlink Cross-Chain Interoperability Protocol (CCIP) lane.
+> **Status: Proposed Design Walkthrough (Refs #4785)**
+>
+> Chainlink CCIP routing, a CCIP `BridgeManager` leaf, and CCIP-specific proof capture are **proposed** extensions and are not yet implemented in `cactus-plugin-satp-hermes`. Today, `BridgeManager` constructs Besu, Ethereum, and Fabric leaves, and the gateway CLI does not consume a `satp.ccip` configuration block. The gateway configuration, REST endpoints, and request/response payloads below match the currently implemented SATP Hermes schemas, while CCIP-specific steps describe the target integration flow.
 
 Part of Hyperledger Cacti SATP Hermes cross-chain bridge integration (Epic #4780).
 
 ---
 
-## Architecture Overview
+## Proposed Architecture Overview
 
 In a standard SATP transfer between heterogeneous ledgers, two gateways coordinate a 3-stage transfer lifecycle:
 
-1. **Stage 1: Transfer Initialization** - Gateways establish cryptographic session, agree on asset terms, and exchange public keys.
+1. **Stage 1: Transfer Initialization** - Gateways establish a cryptographic session, agree on asset terms, and exchange public keys.
 2. **Stage 2: Lock and Assertion** - The source gateway locks the asset in source escrow/token pool and dispatches cross-chain verification claims.
 3. **Stage 3: Extinguish and Regeneration** - Once cross-chain finality and claim evidence are verified, the destination gateway mints/unlocks the asset to the beneficiary and closes the session.
 
-When routing over a Chainlink CCIP lane, the cross-chain message passing and token transfer execute across the CCIP router and token pools. The SATP claim chain captures the CCIP message lifecycle (`messageId`, commit store attestation, and execution receipts), ensuring verifiable auditability across both gateway operators.
+In the proposed Chainlink CCIP lane integration, cross-chain message passing and token transfer would execute across the CCIP router and token pools, with SATP session proofs capturing the CCIP message lifecycle (`messageId`, commit store attestation, and execution receipts):
 
 ```mermaid
 sequenceDiagram
@@ -27,233 +29,370 @@ sequenceDiagram
     participant GW2 as Destination Gateway (Hermes GW2)
 
     Note over Client,GW2: Stage 1: Transfer Initialization
-    Client->>GW1: POST /api/v1/satp/transfer (Transfer Proposal)
-    GW1->>GW2: ConnectRPC: TransferInitializationProposal
-    GW2-->>GW1: ConnectRPC: TransferInitializationReceipt (Signed)
+    Client->>GW1: POST /api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/transact
+    GW1->>GW2: ConnectRPC: NewSessionRequest / PreSATPTransfer
+    GW2-->>GW1: ConnectRPC: Signed Session Response
 
-    Note over Client,GW2: Stage 2: Asset Lock & CCIP Dispatch
+    Note over Client,GW2: Stage 2: Asset Lock & Proposed CCIP Dispatch
     GW1->>ChainA: Approve & lock tokens in TokenPool
-    GW1->>ChainA: IRouterClient.ccipSend(destinationChainSelector, message)
+    GW1->>ChainA: IRouterClient.ccipSend(destinationChainSelector, message) [Proposed]
     ChainA-->>GW1: Emit CCIPSendRequested(messageId, tokenAmounts, fees)
-    GW1->>GW1: Record CCIP messageId in SATP Stage 2 Evidence Log
-    GW1->>GW2: ConnectRPC: TransferProposalClaim (includes CCIP messageId)
+    GW1->>GW1: Persist Stage 2 SessionProof (with proposed CCIP messageId)
+    GW1->>GW2: ConnectRPC: TransferProposalClaim
 
-    Note over Client,GW2: Off-Chain Attestation & Finality
+    Note over Client,GW2: Off-Chain Attestation & Finality (CCIP)
     CCIP_DON->>ChainB: Commit Merkle root of messages (CommitStore)
     CCIP_DON->>ChainB: RMN Blessing & Execute message
     ChainB->>ChainB: TokenPool mints/releases tokens to Beneficiary
 
     Note over Client,GW2: Stage 3: Verification & Session Close
-    GW2->>ChainB: Query CCIP execution receipt & verify message status
-    GW2->>GW1: ConnectRPC: CommitPreparationAssertion (includes destination tx receipt)
+    GW2->>ChainB: Query CCIP execution receipt & verify message status [Proposed]
+    GW2->>GW1: ConnectRPC: CommitPreparationAssertion
     GW1->>GW2: ConnectRPC: CommitFinalAssertion (Signed JWS)
     GW2->>GW2: Finalize local SATP session state
-    GW2-->>Client: Transfer Completed Event
+    GW2-->>Client: Session status COMPLETED
 ```
 
 ---
 
-## Evidence and Claim Verification Parity
+## Proposed Evidence and Claim Verification Mapping
 
-To satisfy bank-grade auditability, evidence logged during the transfer must consume cryptographic proofs from the CCIP message lifecycle:
+Currently, `SessionProof` records stage-level signed claims for implemented leaves. In the proposed CCIP integration, each stage would map CCIP lifecycle events into the existing SATP proof pipeline:
 
-| SATP Stage | Evidence Captured | Source / Contract Event |
-|---|---|---|
-| Stage 1 | Session agreement, initial nonces, participant identities | Gateway JWS signatures |
-| Stage 2 | Source lock transaction receipt, `gasUsed`, block confirmation | `TokenPool.Locked` / `EVMLeaf.getTransactionReceipt` |
-| Stage 2 | CCIP Message Identifier (`bytes32 messageId`), lane selector | `Router.CCIPSendRequested` |
-| Stage 3 | CCIP commit attestation, destination execution receipt | `CommitStore.ReportAccepted`, `Router.ExecutionStateChanged` |
-| Stage 3 | Beneficiary mint confirmation and final session hash | Destination TokenPool mint receipt & gateway session ledger |
+| SATP Stage         | Evidence Captured                                                    | Source / Contract Event                                      |
+| ------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Stage 1            | Session agreement, initial nonces, participant identities            | Gateway JWS signatures                                       |
+| Stage 2            | Source lock transaction receipt (`status`, `blockNumber`, `gasUsed`) | `TokenPool.Locked` / `EVMLeaf.getReceipt`                    |
+| Stage 2 (Proposed) | CCIP Message Identifier (`bytes32 messageId`), lane selector         | `Router.CCIPSendRequested`                                   |
+| Stage 3 (Proposed) | CCIP commit attestation, destination execution receipt               | `CommitStore.ReportAccepted`, `Router.ExecutionStateChanged` |
+| Stage 3            | Beneficiary mint confirmation and final session hash                 | Destination receipt & gateway session ledger                 |
 
 ---
 
-## Gateway Configurations
+## Gateway Configurations (Current CLI Schema)
 
-### Gateway 1 (Source Gateway - EVM / Besu Chain A)
+The SATP Hermes CLI validates gateway JSON files against the schema in `src/examples/config/satp-gateway1-config.json` and `src/examples/config/satp-gateway2-config.json` (requiring `gid`, `counterPartyGateways`, `ccConfig`, `keyPair`, and `ontologyPath`).
 
-Gateway 1 connects to the source EVM network, listening on port 3010 for API Type 1 client requests and port 4010 for Gateway-to-Gateway ConnectRPC (API Type 2).
+### Gateway 1 (Source Gateway - EVM Chain A)
 
-`config/gateway-1-config.json`:
+`config/satp-gateway1-config.json` (based on `src/examples/config/satp-gateway1-config.json`):
 
 ```json
 {
-  "gatewayId": "urn:cacti:satp:gateway:gw1-source",
-  "port": 3010,
-  "apiType2Port": 4010,
-  "database": {
-    "type": "knex",
-    "connection": {
-      "client": "sqlite3",
-      "connection": {
-        "filename": ":memory:"
+  "gid": {
+    "id": "mockID-1",
+    "name": "CustomGateway",
+    "version": [
+      {
+        "Core": "v02",
+        "Architecture": "v02",
+        "Crash": "v02"
       }
+    ],
+    "connectedDLTs": [
+      {
+        "id": "EthereumLedgerTestNetwork1",
+        "ledgerType": "ETHEREUM"
+      }
+    ],
+    "proofID": "mockProofID10",
+    "address": "http://satp-hermes-gateway-1",
+    "gatewayClientPort": 3011,
+    "gatewayServerPort": 3010,
+    "gatewayOapiPort": 4010,
+    "identificationCredential": {
+      "signingAlgorithm": "SECP256K1",
+      "pubKey": "036256069f81bcaae52a64965b8add79521ee54cb2ad3d85de5250d78cf0fc171c"
     }
   },
   "logLevel": "INFO",
-  "satp": {
-    "version": "1.0",
-    "timeoutMs": 60000,
-    "claimProofVerification": "STRICT",
-    "ccip": {
-      "routerAddress": "0x5109709BEF430Eb9d070022bdaA63b860b299e50",
-      "chainSelector": "16015286601757825753",
-      "tokenPoolAddress": "0x9876543210987654321098765432109876543210",
-      "feeToken": "LINK"
-    }
-  },
-  "counterpartyGateways": [
+  "counterPartyGateways": [
     {
-      "gatewayId": "urn:cacti:satp:gateway:gw2-destination",
-      "url": "http://127.0.0.1:4110"
+      "id": "mockID-2",
+      "name": "CustomGateway",
+      "version": [
+        {
+          "Core": "v02",
+          "Architecture": "v02",
+          "Crash": "v02"
+        }
+      ],
+      "connectedDLTs": [
+        {
+          "id": "EthereumLedgerTestNetwork2",
+          "ledgerType": "ETHEREUM"
+        }
+      ],
+      "proofID": "mockProofID11",
+      "address": "http://satp-hermes-gateway-2",
+      "gatewayClientPort": 3111,
+      "gatewayServerPort": 3110,
+      "gatewayOapiPort": 4110,
+      "identificationCredential": {
+        "signingAlgorithm": "SECP256K1",
+        "pubKey": "024c0cf54f92d23dbb3d409a8047aa2a44abcb911767d3516b19fd94c2358dec65"
+      }
     }
-  ]
+  ],
+  "environment": "development",
+  "ccConfig": {
+    "bridgeConfig": [
+      {
+        "networkIdentification": {
+          "id": "EthereumLedgerTestNetwork1",
+          "ledgerType": "ETHEREUM"
+        },
+        "signingCredential": {
+          "transactionSignerEthAccount": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+          "secret": "<DEPLOY_TIME_PRIVATE_KEY_HEX>",
+          "type": "PRIVATE_KEY_HEX"
+        },
+        "gasConfig": {
+          "gas": "6721975",
+          "gasPrice": "20000000000"
+        },
+        "connectorOptions": {
+          "rpcApiHttpHost": "http://host.docker.internal:8545"
+        },
+        "claimFormats": [1]
+      }
+    ]
+  },
+  "keyPair": {
+    "privateKey": "<GW1_SECP256K1_PRIVATE_KEY_HEX>",
+    "publicKey": "036256069f81bcaae52a64965b8add79521ee54cb2ad3d85de5250d78cf0fc171c"
+  },
+  "enableCrashRecovery": false,
+  "ontologyPath": "/opt/cacti/satp-hermes/ontologies"
 }
 ```
 
-### Gateway 2 (Destination Gateway - EVM / Besu Chain B)
+### Gateway 2 (Destination Gateway - EVM Chain B)
 
-Gateway 2 runs on port 3110 and listens for ConnectRPC on port 4110.
-
-`config/gateway-2-config.json`:
+`config/satp-gateway2-config.json` (based on `src/examples/config/satp-gateway2-config.json`):
 
 ```json
 {
-  "gatewayId": "urn:cacti:satp:gateway:gw2-destination",
-  "port": 3110,
-  "apiType2Port": 4110,
-  "database": {
-    "type": "knex",
-    "connection": {
-      "client": "sqlite3",
-      "connection": {
-        "filename": ":memory:"
+  "gid": {
+    "id": "mockID-2",
+    "name": "CustomGateway",
+    "version": [
+      {
+        "Core": "v02",
+        "Architecture": "v02",
+        "Crash": "v02"
       }
+    ],
+    "connectedDLTs": [
+      {
+        "id": "EthereumLedgerTestNetwork2",
+        "ledgerType": "ETHEREUM"
+      }
+    ],
+    "proofID": "mockProofID11",
+    "address": "http://satp-hermes-gateway-2",
+    "gatewayClientPort": 3111,
+    "gatewayServerPort": 3110,
+    "gatewayOapiPort": 4110,
+    "identificationCredential": {
+      "signingAlgorithm": "SECP256K1",
+      "pubKey": "024c0cf54f92d23dbb3d409a8047aa2a44abcb911767d3516b19fd94c2358dec65"
     }
   },
   "logLevel": "INFO",
-  "satp": {
-    "version": "1.0",
-    "timeoutMs": 60000,
-    "claimProofVerification": "STRICT",
-    "ccip": {
-      "routerAddress": "0x2A9C5afB0D0e4BAb2BCdaE109EC4b0c4Be15a165",
-      "chainSelector": "12532609583862916517",
-      "tokenPoolAddress": "0x1234567890123456789012345678901234567890"
-    }
-  },
-  "counterpartyGateways": [
+  "counterPartyGateways": [
     {
-      "gatewayId": "urn:cacti:satp:gateway:gw1-source",
-      "url": "http://127.0.0.1:4010"
+      "id": "mockID-1",
+      "name": "CustomGateway",
+      "version": [
+        {
+          "Core": "v02",
+          "Architecture": "v02",
+          "Crash": "v02"
+        }
+      ],
+      "connectedDLTs": [
+        {
+          "id": "EthereumLedgerTestNetwork1",
+          "ledgerType": "ETHEREUM"
+        }
+      ],
+      "proofID": "mockProofID10",
+      "address": "http://satp-hermes-gateway-1",
+      "gatewayClientPort": 3011,
+      "gatewayServerPort": 3010,
+      "gatewayOapiPort": 4010,
+      "identificationCredential": {
+        "signingAlgorithm": "SECP256K1",
+        "pubKey": "036256069f81bcaae52a64965b8add79521ee54cb2ad3d85de5250d78cf0fc171c"
+      }
     }
-  ]
+  ],
+  "environment": "development",
+  "ccConfig": {
+    "bridgeConfig": [
+      {
+        "networkIdentification": {
+          "id": "EthereumLedgerTestNetwork2",
+          "ledgerType": "ETHEREUM"
+        },
+        "signingCredential": {
+          "transactionSignerEthAccount": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "secret": "<DEPLOY_TIME_PRIVATE_KEY_HEX>",
+          "type": "PRIVATE_KEY_HEX"
+        },
+        "gasConfig": {
+          "gas": "6721975",
+          "gasPrice": "20000000000"
+        },
+        "connectorOptions": {
+          "rpcApiHttpHost": "http://host.docker.internal:8546"
+        },
+        "claimFormats": [1]
+      }
+    ]
+  },
+  "keyPair": {
+    "privateKey": "<GW2_SECP256K1_PRIVATE_KEY_HEX>",
+    "publicKey": "024c0cf54f92d23dbb3d409a8047aa2a44abcb911767d3516b19fd94c2358dec65"
+  },
+  "enableCrashRecovery": false,
+  "ontologyPath": "/opt/cacti/satp-hermes/ontologies"
 }
 ```
 
+> **Proposed CCIP Extension:** Once a CCIP leaf is added to `BridgeManager`, each gateway's `ccConfig.bridgeConfig` entry would include its CCIP router address, chain selector, token pool address, and fee token configuration rather than a top-level `satp.ccip` block.
+
 ---
 
-## Step-by-Step Runnable Walkthrough
+## Walkthrough (Using Implemented Gateway Endpoints)
 
 ### 1. Prerequisites
 
 - Node.js 20+
 - Docker and Docker Compose v2
-- Hardhat or local Besu development nodes (ports 8545 and 8546)
+- Local EVM development nodes (e.g., ports `8545` and `8546`)
 
-### 2. Start Gateway Containers
+### 2. Two-Gateway Container Pattern
 
-Using Docker Compose:
+The repository includes a single-gateway template at `packages/cactus-plugin-satp-hermes/docker-compose-satp.yml`. For a two-gateway deployment, define two services in a Compose file (for example `docker-compose-two-gateways.yml` in your deployment directory) mounting `satp-gateway1-config.json` and `satp-gateway2-config.json`:
 
-```bash
-docker compose -f docker-compose-satp-ccip.yml up -d
+```yaml
+services:
+  satp-hermes-gateway-1:
+    image: ghcr.io/hyperledger-cacti/cactus-plugin-satp-hermes:latest
+    ports:
+      - "4010:4010"
+      - "3010:3010"
+      - "3011:3011"
+    volumes:
+      - ./config/satp-gateway1-config.json:/opt/cacti/satp-hermes/config/config.json:ro
+  satp-hermes-gateway-2:
+    image: ghcr.io/hyperledger-cacti/cactus-plugin-satp-hermes:latest
+    ports:
+      - "4110:4110"
+      - "3110:3110"
+      - "3111:3111"
+    volumes:
+      - ./config/satp-gateway2-config.json:/opt/cacti/satp-hermes/config/config.json:ro
 ```
 
-Verify both gateways are healthy:
+Start the containers:
 
 ```bash
-curl http://localhost:3010/api/v1/satp/healthcheck
-curl http://localhost:3110/api/v1/satp/healthcheck
+docker compose -f docker-compose-two-gateways.yml up -d
 ```
 
-Expected output:
+Verify both gateways are healthy on their OpenAPI (`gatewayOapiPort`) listeners:
+
+```bash
+curl http://localhost:4010/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/healthcheck
+curl http://localhost:4110/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/healthcheck
+```
+
+Expected output for each gateway:
+
 ```json
-{"status":"OK","gatewayId":"urn:cacti:satp:gateway:gw1-source"}
-{"status":"OK","gatewayId":"urn:cacti:satp:gateway:gw2-destination"}
+{ "status": "AVAILABLE" }
 ```
 
-### 3. Initiate SATP Transfer over CCIP Lane
+### 3. Initiate SATP Transfer (`POST /transact`)
 
-Send a transfer request to Source Gateway 1 via API Type 1 (`POST /api/v1/satp/transfer`):
+Send a `TransactRequest` (matching `src/main/yml/bol/schemas.yml`) to Gateway 1's OpenAPI listener (`4010`):
 
 ```bash
-curl -X POST http://localhost:3010/api/v1/satp/transfer \
+curl -X POST http://localhost:4010/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/transact \
   -H "Content-Type: application/json" \
   -d '{
+    "contextID": "MOCK_CONTEXT_ID",
     "sourceAsset": {
-      "assetType": "ERC20",
-      "tokenAddress": "0xFf397bf29244Ffed3438FB0E0c74C326F7047B76",
+      "id": "asset-source-1",
+      "owner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "contractName": "SATPToken",
+      "contractAddress": "0xFf397bf29244Ffed3438FB0E0c74C326F7047B76",
+      "networkId": {
+        "id": "EthereumLedgerTestNetwork1",
+        "ledgerType": "ETHEREUM"
+      },
+      "tokenType": "NONSTANDARD_FUNGIBLE",
+      "referenceId": "ref-source-1",
+      "ercTokenStandard": "ERC20",
       "amount": "1000000000000000000"
     },
-    "destinationLane": {
-      "mechanism": "CHAINLINK_CCIP",
-      "chainSelector": "12532609583862916517",
-      "receiver": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
-    },
-    "destinationGatewayId": "urn:cacti:satp:gateway:gw2-destination"
+    "receiverAsset": {
+      "id": "asset-dest-1",
+      "owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "contractName": "SATPToken",
+      "contractAddress": "0x1234567890123456789012345678901234567890",
+      "networkId": {
+        "id": "EthereumLedgerTestNetwork2",
+        "ledgerType": "ETHEREUM"
+      },
+      "tokenType": "NONSTANDARD_FUNGIBLE",
+      "referenceId": "ref-dest-1",
+      "ercTokenStandard": "ERC20",
+      "amount": "1000000000000000000"
+    }
   }'
 ```
 
-Response:
+Response (`TransactResponse`):
+
 ```json
 {
-  "status": "ACCEPTED",
-  "sessionId": "satp_sess_8f3a9e102bca4871",
-  "stage": "TRANSFER_INITIALIZATION",
-  "createdAt": "2026-11-18T18:00:00.000Z"
+  "sessionID": "691f24ad-3d74-4a32-b40e-0d848339fb2a-MOCK_CONTEXT_ID",
+  "statusResponse": {
+    "status": "ONGOING",
+    "substatus": "UNKNOWN",
+    "stage": "STAGE_1",
+    "step": "NEW_SESSION_REQUEST",
+    "startTime": "2026-11-18T18:00:00.000Z"
+  }
 }
 ```
 
-### 4. Audit Evidence and Proof Verification
+> Note: `TransactRequest` does not currently accept a `destinationLane` object; lane routing over CCIP is part of the proposed bridge extension.
 
-Once the transfer reaches terminal state, query the SATP audit endpoint (`GET /api/v1/satp/audit/{sessionId}`):
+### 4. Audit Evidence and Proof Verification (`GET /proofs`)
+
+Once the transfer completes, query persisted stage proofs using `/proofs?sessionIds=...` (note that `/audit?startTimestamp=...` is a separate endpoint that returns `auditEntries` across a time window):
 
 ```bash
-curl http://localhost:3010/api/v1/satp/audit/satp_sess_8f3a9e102bca4871
+curl "http://localhost:4010/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/proofs?sessionIds=691f24ad-3d74-4a32-b40e-0d848339fb2a-MOCK_CONTEXT_ID"
 ```
 
-Response containing full CCIP proof claims:
+Response (`SessionProofsResponse`):
 
 ```json
 {
-  "sessionId": "satp_sess_8f3a9e102bca4871",
-  "status": "COMPLETED",
-  "claimChain": [
+  "proofs": [
     {
-      "stage": "STAGE_1_INITIALIZATION",
-      "claimHash": "0x3e7b1a...",
-      "timestamp": "2026-11-18T18:00:01.120Z"
-    },
-    {
-      "stage": "STAGE_2_LOCK_ASSERTION",
-      "claimHash": "0x98f42d...",
-      "evidence": {
-        "sourceTxHash": "0x5c8e2b...",
-        "blockNumber": 18452104,
-        "gasUsed": 142850,
-        "ccipMessageId": "0xb4a92c3d5e8f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b",
-        "laneSelector": "12532609583862916517"
-      },
+      "sessionId": "691f24ad-3d74-4a32-b40e-0d848339fb2a-MOCK_CONTEXT_ID",
+      "stage": "STAGE_2",
+      "step": "LOCK_ASSERTION",
+      "claimType": "LOCK_ASSERTION_CLAIM",
+      "signature": "<JWS_SIGNATURE>",
       "timestamp": "2026-11-18T18:00:15.340Z"
-    },
-    {
-      "stage": "STAGE_3_FINAL_ASSERTION",
-      "claimHash": "0x21c84f...",
-      "evidence": {
-        "destinationTxHash": "0x7a3e9c...",
-        "ccipExecutionState": "SUCCESS",
-        "beneficiary": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
-      },
-      "timestamp": "2026-11-18T18:00:45.890Z"
     }
   ]
 }
@@ -261,9 +400,6 @@ Response containing full CCIP proof claims:
 
 ---
 
-## Failure Recovery & Rollback Handling
+## Recovery & Rollback Limitations
 
-If the CCIP message is cursed or execution fails on destination:
-1. The destination gateway issues a `CommitPreparationFailure` error assertion back to Gateway 1.
-2. Gateway 1 executes the configured rollback strategy (`satp.rollbackStrategy: UNLOCK_ON_FAILURE`).
-3. Assets in source escrow are returned to the sender with a cryptographically signed cancellation proof.
+SATP Hermes crash recovery is driven by `RollbackStrategyFactory`, which selects compensation steps based on the SATP stage where a session stopped. Automatic `UNLOCK_ON_FAILURE` via a `CommitPreparationFailure` assertion is **not** implemented. Because a Chainlink CCIP cross-chain message dispatched through a router/token pool cannot be recalled once accepted on-chain, a dedicated CCIP lane adapter would need to handle lane-level failure states (such as manual token recovery or CCIP-specific compensation) before `RollbackStrategyFactory` can coordinate refunds.
