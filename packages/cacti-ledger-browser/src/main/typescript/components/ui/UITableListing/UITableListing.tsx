@@ -21,7 +21,7 @@ import {
   tableCellHeight,
 } from "./StyledTableCell";
 import type { UITableListingPaginationActionProps } from "./UITableListingPaginationAction";
-import { ClickableTableRow } from "./ClickableTableRow";
+import { ClickableTableRow, RowAction } from "./ClickableTableRow";
 
 /**
  * Table column configuration entry
@@ -76,7 +76,7 @@ function getKeyField(columnConfig: ColumnConfigType) {
 
 function formatCellValue(config: ColumnConfigEntry, value: any) {
   if (config.isLongString) {
-    return <ShortenedTypography text={value} />;
+    return <ShortenedTypography component="span" text={value} />;
   } else if (config.isDate) {
     const date = new Date(value);
     return date.toLocaleString();
@@ -89,13 +89,18 @@ function createTableRow(
   row: Record<string, unknown>,
   columns: string[],
   columnConfig: ColumnConfigType,
+  onClick?: () => void,
 ) {
-  return columns.map((colName) => {
+  return columns.map((colName, columnIndex) => {
     const config = columnConfig[colName];
-    const value = row[config.field];
+    const value = formatCellValue(config, row[config.field]);
     return (
       <StyledTableCell key={`${row.number}-${colName}`}>
-        {formatCellValue(config, value)}
+        {onClick && columnIndex === 0 ? (
+          <RowAction onClick={onClick}>{value}</RowAction>
+        ) : (
+          value
+        )}
       </StyledTableCell>
     );
   });
@@ -180,7 +185,9 @@ export default function UITableListing<
                     key={row[getKeyField(columnConfig)]}
                     onClick={() => onClick(row)}
                   >
-                    {createTableRow(row, columns, columnConfig)}
+                    {createTableRow(row, columns, columnConfig, () =>
+                      onClick(row),
+                    )}
                   </ClickableTableRow>
                 );
               } else {

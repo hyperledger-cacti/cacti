@@ -1,0 +1,24 @@
+# Build context filter for ./Dockerfile, which is built from the repository
+# root. Docker (BuildKit) picks this file up by its name, in place of the
+# root .dockerignore.
+#
+# An allowlist: everything else in the repository stays out of the context,
+# above all .env files, which may hold real credentials.
+*
+
+!.yarnrc.yml
+!yarn.lock
+!package.json
+!tsconfig.base.json
+!.yarn/releases
+!.yarn/plugins
+!.yarn/patches
+
+!packages/cacti-ledger-browser/package.json
+!packages/cacti-ledger-browser/index.html
+!packages/cacti-ledger-browser/vite.config.mts
+!packages/cacti-ledger-browser/tsconfig.json
+!packages/cacti-ledger-browser/nginx.conf
+!packages/cacti-ledger-browser/public
+!packages/cacti-ledger-browser/src
+packages/cacti-ledger-browser/src/test

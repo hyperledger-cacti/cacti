@@ -7,6 +7,8 @@ export type ShortenedTypographyProps = {
   text: string;
   maxWidth?: number | string;
   direction?: "ltr" | "rtl";
+  /** Root element, e.g. `span` inside a link or button. */
+  component?: React.ElementType;
 } & TypographyProps;
 
 /**
@@ -34,6 +36,7 @@ export default function ShortenedTypography(params: ShortenedTypographyProps) {
         width={maxWidth}
         {...typographyParams}
         sx={{
+          display: "block",
           whiteSpace: "nowrap",
           overflow: "hidden!important",
           textOverflow: "ellipsis",
