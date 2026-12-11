@@ -1635,37 +1635,32 @@
         },
         "parameters": [
           {
-            "name": "fromNetworkID",
+            "name": "fromNetworkID.id",
             "in": "query",
             "schema": {
-              "type": "object",
-              "description": "The network of the DLT being interacted with.",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "The network of the DLT being interacted with."
-                },
-                "ledgerType": {
-                  "description": "Enumerates the different ledger vendors and their major versions encoded within the name of the LedgerType. For example \"BESU_1X\" involves all of the [1.0.0;2.0.0) where 1.0.0 is included and anything up until, but not 2.0.0. See: https://stackoverflow.com/a/4396303/698470 for further explanation.",
-                  "type": "string",
-                  "enum": [
-                    "BESU_1X",
-                    "BESU_2X",
-                    "BURROW_0X",
-                    "CORDA_4X",
-                    "ETHEREUM",
-                    "FABRIC_2",
-                    "SAWTOOTH_1X"
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "ledgerType"
+              "type": "string"
+            },
+            "required": true,
+            "description": "The sending DLT Network identifier."
+          },
+          {
+            "name": "fromNetworkID.ledgerType",
+            "in": "query",
+            "schema": {
+              "description": "Enumerates the different ledger vendors and their major versions encoded within the name of the LedgerType. For example \"BESU_1X\" involves all of the [1.0.0;2.0.0) where 1.0.0 is included and anything up until, but not 2.0.0. See: https://stackoverflow.com/a/4396303/698470 for further explanation.",
+              "type": "string",
+              "enum": [
+                "BESU_1X",
+                "BESU_2X",
+                "BURROW_0X",
+                "CORDA_4X",
+                "ETHEREUM",
+                "FABRIC_2",
+                "SAWTOOTH_1X"
               ]
             },
             "required": true,
-            "description": "The sending DLT Network."
+            "description": "The sending DLT Network ledger type."
           },
           {
             "name": "fromAmount",
@@ -1691,37 +1686,32 @@
             "description": "The token that should be transferred. Can be the address or the symbol."
           },
           {
-            "name": "toDLTNetwork",
+            "name": "toDLTNetwork.id",
             "in": "query",
             "schema": {
-              "type": "object",
-              "description": "The network of the DLT being interacted with.",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "The network of the DLT being interacted with."
-                },
-                "ledgerType": {
-                  "description": "Enumerates the different ledger vendors and their major versions encoded within the name of the LedgerType. For example \"BESU_1X\" involves all of the [1.0.0;2.0.0) where 1.0.0 is included and anything up until, but not 2.0.0. See: https://stackoverflow.com/a/4396303/698470 for further explanation.",
-                  "type": "string",
-                  "enum": [
-                    "BESU_1X",
-                    "BESU_2X",
-                    "BURROW_0X",
-                    "CORDA_4X",
-                    "ETHEREUM",
-                    "FABRIC_2",
-                    "SAWTOOTH_1X"
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "ledgerType"
+              "type": "string"
+            },
+            "required": true,
+            "description": "The receiving DLT Network identifier."
+          },
+          {
+            "name": "toDLTNetwork.ledgerType",
+            "in": "query",
+            "schema": {
+              "description": "Enumerates the different ledger vendors and their major versions encoded within the name of the LedgerType. For example \"BESU_1X\" involves all of the [1.0.0;2.0.0) where 1.0.0 is included and anything up until, but not 2.0.0. See: https://stackoverflow.com/a/4396303/698470 for further explanation.",
+              "type": "string",
+              "enum": [
+                "BESU_1X",
+                "BESU_2X",
+                "BURROW_0X",
+                "CORDA_4X",
+                "ETHEREUM",
+                "FABRIC_2",
+                "SAWTOOTH_1X"
               ]
             },
             "required": true,
-            "description": "The receiving DLT Network."
+            "description": "The receiving DLT Network ledger type."
           },
           {
             "name": "toToken",

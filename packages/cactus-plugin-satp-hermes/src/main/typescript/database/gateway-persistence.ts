@@ -103,12 +103,7 @@ export class GatewayPersistence {
           sequenceNumber: logEntry.sequenceNumber,
         };
 
-        const auditEntry: AuditEntry = {
-          auditEntryId: uuidv4(),
-          session: localLog,
-          timestamp: Date.now(),
-          proofs: [],
-        };
+        const auditEntry = await this.buildAuditEntry(uuidv4(), localLog);
 
         await this.storeInDatabase(localLog, auditEntry);
 
@@ -152,13 +147,10 @@ export class GatewayPersistence {
           sequenceNumber: logEntry.sequenceNumber,
         };
 
-        //TODO: AuditEntry population
-        const auditEntry: AuditEntry = {
-          auditEntryId: `audit-${Date.now()}-${logEntry.sessionId}`,
-          session: localLog,
-          timestamp: Date.now(),
-          proofs: [],
-        };
+        const auditEntry = this.buildAuditEntry(
+          `audit-${Date.now()}-${logEntry.sessionId}`,
+          localLog,
+        );
         await this.storeInDatabase(localLog, auditEntry);
 
         const hash = this.getHash(localLog);
@@ -225,6 +217,15 @@ export class GatewayPersistence {
         span.end();
       }
     });
+  }
+
+  private buildAuditEntry(auditEntryId: string, session: LocalLog): AuditEntry {
+    return {
+      auditEntryId,
+      session,
+      timestamp: Date.now(),
+      proofs: [],
+    };
   }
 
   private getHash(logEntry: LocalLog): string {

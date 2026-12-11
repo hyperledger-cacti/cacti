@@ -72,6 +72,9 @@ import type {
   IntegrationsResponse,
   NetworkId,
   OracleExecuteRequest,
+  CancelRequest,
+  CancelResponse,
+  GetRoutes200Response,
   OracleRegisterRequest,
   OracleStatusRequest,
   OracleTask,
@@ -90,12 +93,19 @@ import {
 import type { GatewayOrchestrator } from "../services/gateway/gateway-orchestrator";
 import type { SATPCrossChainManager } from "../cross-chain-mechanisms/satp-cc-manager";
 import { TransactEndpointV1 } from "./transaction/transact-endpoint";
+import { CancelEndpointV1 } from "./transaction/cancel-endpoint";
+import { GetRoutesEndpointV1 } from "./transaction/routes-endpoint";
 import { GetSessionIdsEndpointV1 } from "./admin/get-all-session-ids-endpoints";
 import { HealthCheckEndpointV1 } from "./admin/healthcheck-endpoint";
 import { IntegrationsEndpointV1 } from "./transaction/integrations-endpoint";
 import { executeGetHealthCheck } from "./admin/get-healthcheck-handler-service";
 import { executeGetStatus } from "./admin/get-status-handler-service";
 import { executeTransact } from "./transaction/transact-handler-service";
+import { executeCancel } from "./transaction/cancel-handler-service";
+import {
+  executeGetRoutes,
+  type GetRoutesRequestParams,
+} from "./transaction/get-routes-handler-service";
 import { AddCounterpartyGatewayEndpointV1 } from "./admin/add-counterparty-gateway-endpoint";
 import type {
   ILocalLogRepository,
@@ -473,6 +483,16 @@ export class BLODispatcher {
           logLevel: this.options.logLevel,
         });
 
+        const cancelEndpointV1 = new CancelEndpointV1({
+          dispatcher: this,
+          logLevel: this.options.logLevel,
+        });
+
+        const getRoutesEndpointV1 = new GetRoutesEndpointV1({
+          dispatcher: this,
+          logLevel: this.options.logLevel,
+        });
+
         // TODO: keep getter; add an admin endpoint to get identity of connected gateway to BLO
         const endpoints = [
           getStatusEndpointV1,
@@ -481,6 +501,8 @@ export class BLODispatcher {
           getSessionIdsEndpointV1,
           getApproveAddressEndpointV1,
           transactEndpointV1,
+          cancelEndpointV1,
+          getRoutesEndpointV1,
           addCounterpartyGatewayEndpointV1,
           auditEndpointV1,
           getSessionProofsEndpointV1,
@@ -1085,6 +1107,57 @@ export class BLODispatcher {
     });
   }
 
+  public async Cancel(req: CancelRequest): Promise<CancelResponse> {
+    const { span, context: ctx } =
+      this.monitorService.startSpan("API1#Cancel()");
+    return context.with(ctx, async () => {
+      try {
+        if (this.isShuttingDown) {
+          throw new GatewayShuttingDownError("Cancel");
+        }
+        if (!this.manager) {
+          throw new Error("SATPManager is not defined");
+        }
+        return await executeCancel(this.level, req, this.manager);
+      } catch (err) {
+        span.setStatus({ code: SpanStatusCode.ERROR, message: String(err) });
+        span.recordException(err);
+        throw err;
+      } finally {
+        span.end();
+      }
+    });
+  }
+
+  public async GetRoutes(
+    req?: GetRoutesRequestParams,
+  ): Promise<GetRoutes200Response> {
+    const { span, context: ctx } =
+      this.monitorService.startSpan("API1#GetRoutes()");
+    return context.with(ctx, async () => {
+      try {
+        if (this.isShuttingDown) {
+          throw new GatewayShuttingDownError("GetRoutes");
+        }
+        if (!this.manager) {
+          throw new Error("SATPManager is not defined");
+        }
+        return await executeGetRoutes(
+          this.level,
+          req,
+          this.manager,
+          this.orchestrator,
+        );
+      } catch (err) {
+        span.setStatus({ code: SpanStatusCode.ERROR, message: String(err) });
+        span.recordException(err);
+        throw err;
+      } finally {
+        span.end();
+      }
+    });
+  }
+
   /**
    * Changes the isShuttingDown flag to true, stopping all new requests
    */
@@ -1092,7 +1165,4 @@ export class BLODispatcher {
     this.logger.info(`Stopping requests`);
     this.isShuttingDown = true;
   }
-  // get channel by caller; give needed client from orchestrator to handler to call
-  // for all channels, find session id on request
-  // TODO implement handlers GetAudit, Transact, Cancel, Routes
 }

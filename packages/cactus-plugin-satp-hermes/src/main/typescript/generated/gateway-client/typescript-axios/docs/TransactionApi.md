@@ -117,27 +117,29 @@ Get a list of possible routes for swapping one asset for another across multiple
 ```typescript
 import {
     TransactionApi,
-    Configuration,
-    TransactRequestSourceAssetNetworkId,
-    TransactRequestSourceAssetNetworkId
+    Configuration
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new TransactionApi(configuration);
 
-let fromNetworkID: TransactRequestSourceAssetNetworkId; //The sending DLT Network. (default to undefined)
+let fromNetworkIDId: string; //The sending DLT Network identifier. (default to undefined)
+let fromNetworkIDLedgerType: 'BESU_1X' | 'BESU_2X' | 'BURROW_0X' | 'CORDA_4X' | 'ETHEREUM' | 'FABRIC_2' | 'SAWTOOTH_1X'; //The sending DLT Network ledger type. (default to undefined)
 let fromAmount: string; //The amount that should be sent including all decimals. (default to undefined)
 let fromToken: string; //The token that should be transferred. Can be the address or the symbol. (default to undefined)
-let toDLTNetwork: TransactRequestSourceAssetNetworkId; //The receiving DLT Network. (default to undefined)
+let toDLTNetworkId: string; //The receiving DLT Network identifier. (default to undefined)
+let toDLTNetworkLedgerType: 'BESU_1X' | 'BESU_2X' | 'BURROW_0X' | 'CORDA_4X' | 'ETHEREUM' | 'FABRIC_2' | 'SAWTOOTH_1X'; //The receiving DLT Network ledger type. (default to undefined)
 let toToken: string; //The token that should be transferred to. Can be the address or the symbol. (default to undefined)
 let fromAddress: string; //The sending wallet address. (default to undefined)
 let toAddress: string; //The receiving wallet address. If none is provided, the fromAddress will be used. (default to undefined)
 
 const { status, data } = await apiInstance.getRoutes(
-    fromNetworkID,
+    fromNetworkIDId,
+    fromNetworkIDLedgerType,
     fromAmount,
     fromToken,
-    toDLTNetwork,
+    toDLTNetworkId,
+    toDLTNetworkLedgerType,
     toToken,
     fromAddress,
     toAddress
@@ -148,10 +150,12 @@ const { status, data } = await apiInstance.getRoutes(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **fromNetworkID** | **TransactRequestSourceAssetNetworkId** | The sending DLT Network. | defaults to undefined|
+| **fromNetworkIDId** | [**string**] | The sending DLT Network identifier. | defaults to undefined|
+| **fromNetworkIDLedgerType** | [**&#39;BESU_1X&#39; | &#39;BESU_2X&#39; | &#39;BURROW_0X&#39; | &#39;CORDA_4X&#39; | &#39;ETHEREUM&#39; | &#39;FABRIC_2&#39; | &#39;SAWTOOTH_1X&#39;**]**Array<&#39;BESU_1X&#39; &#124; &#39;BESU_2X&#39; &#124; &#39;BURROW_0X&#39; &#124; &#39;CORDA_4X&#39; &#124; &#39;ETHEREUM&#39; &#124; &#39;FABRIC_2&#39; &#124; &#39;SAWTOOTH_1X&#39;>** | The sending DLT Network ledger type. | defaults to undefined|
 | **fromAmount** | [**string**] | The amount that should be sent including all decimals. | defaults to undefined|
 | **fromToken** | [**string**] | The token that should be transferred. Can be the address or the symbol. | defaults to undefined|
-| **toDLTNetwork** | **TransactRequestSourceAssetNetworkId** | The receiving DLT Network. | defaults to undefined|
+| **toDLTNetworkId** | [**string**] | The receiving DLT Network identifier. | defaults to undefined|
+| **toDLTNetworkLedgerType** | [**&#39;BESU_1X&#39; | &#39;BESU_2X&#39; | &#39;BURROW_0X&#39; | &#39;CORDA_4X&#39; | &#39;ETHEREUM&#39; | &#39;FABRIC_2&#39; | &#39;SAWTOOTH_1X&#39;**]**Array<&#39;BESU_1X&#39; &#124; &#39;BESU_2X&#39; &#124; &#39;BURROW_0X&#39; &#124; &#39;CORDA_4X&#39; &#124; &#39;ETHEREUM&#39; &#124; &#39;FABRIC_2&#39; &#124; &#39;SAWTOOTH_1X&#39;>** | The receiving DLT Network ledger type. | defaults to undefined|
 | **toToken** | [**string**] | The token that should be transferred to. Can be the address or the symbol. | defaults to undefined|
 | **fromAddress** | [**string**] | The sending wallet address. | defaults to undefined|
 | **toAddress** | [**string**] | The receiving wallet address. If none is provided, the fromAddress will be used. | defaults to undefined|
