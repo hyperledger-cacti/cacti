@@ -4543,25 +4543,31 @@ export const TransactionApiAxiosParamCreator = function (configuration?: Configu
         /**
          * Get a list of possible routes for swapping one asset for another across multiple exchanges
          * @summary Get a list of routes for a gateway-to-gateway asset transfer
-         * @param {TransactRequestSourceAssetNetworkId} fromNetworkID The sending DLT Network.
+         * @param {string} fromNetworkIDId The sending DLT Network identifier.
+         * @param {GetRoutesFromNetworkIDLedgerTypeEnum} fromNetworkIDLedgerType The sending DLT Network ledger type.
          * @param {string} fromAmount The amount that should be sent including all decimals.
          * @param {string} fromToken The token that should be transferred. Can be the address or the symbol.
-         * @param {TransactRequestSourceAssetNetworkId} toDLTNetwork The receiving DLT Network.
+         * @param {string} toDLTNetworkId The receiving DLT Network identifier.
+         * @param {GetRoutesToDLTNetworkLedgerTypeEnum} toDLTNetworkLedgerType The receiving DLT Network ledger type.
          * @param {string} toToken The token that should be transferred to. Can be the address or the symbol.
          * @param {string} fromAddress The sending wallet address.
          * @param {string} toAddress The receiving wallet address. If none is provided, the fromAddress will be used.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getRoutes: async (fromNetworkID: TransactRequestSourceAssetNetworkId, fromAmount: string, fromToken: string, toDLTNetwork: TransactRequestSourceAssetNetworkId, toToken: string, fromAddress: string, toAddress: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'fromNetworkID' is not null or undefined
-            assertParamExists('getRoutes', 'fromNetworkID', fromNetworkID)
+        getRoutes: async (fromNetworkIDId: string, fromNetworkIDLedgerType: GetRoutesFromNetworkIDLedgerTypeEnum, fromAmount: string, fromToken: string, toDLTNetworkId: string, toDLTNetworkLedgerType: GetRoutesToDLTNetworkLedgerTypeEnum, toToken: string, fromAddress: string, toAddress: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'fromNetworkIDId' is not null or undefined
+            assertParamExists('getRoutes', 'fromNetworkIDId', fromNetworkIDId)
+            // verify required parameter 'fromNetworkIDLedgerType' is not null or undefined
+            assertParamExists('getRoutes', 'fromNetworkIDLedgerType', fromNetworkIDLedgerType)
             // verify required parameter 'fromAmount' is not null or undefined
             assertParamExists('getRoutes', 'fromAmount', fromAmount)
             // verify required parameter 'fromToken' is not null or undefined
             assertParamExists('getRoutes', 'fromToken', fromToken)
-            // verify required parameter 'toDLTNetwork' is not null or undefined
-            assertParamExists('getRoutes', 'toDLTNetwork', toDLTNetwork)
+            // verify required parameter 'toDLTNetworkId' is not null or undefined
+            assertParamExists('getRoutes', 'toDLTNetworkId', toDLTNetworkId)
+            // verify required parameter 'toDLTNetworkLedgerType' is not null or undefined
+            assertParamExists('getRoutes', 'toDLTNetworkLedgerType', toDLTNetworkLedgerType)
             // verify required parameter 'toToken' is not null or undefined
             assertParamExists('getRoutes', 'toToken', toToken)
             // verify required parameter 'fromAddress' is not null or undefined
@@ -4580,10 +4586,12 @@ export const TransactionApiAxiosParamCreator = function (configuration?: Configu
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (fromNetworkID !== undefined) {
-                for (const [key, value] of Object.entries(fromNetworkID)) {
-                    localVarQueryParameter[key] = value;
-                }
+            if (fromNetworkIDId !== undefined) {
+                localVarQueryParameter['fromNetworkID.id'] = fromNetworkIDId;
+            }
+
+            if (fromNetworkIDLedgerType !== undefined) {
+                localVarQueryParameter['fromNetworkID.ledgerType'] = fromNetworkIDLedgerType;
             }
 
             if (fromAmount !== undefined) {
@@ -4594,10 +4602,12 @@ export const TransactionApiAxiosParamCreator = function (configuration?: Configu
                 localVarQueryParameter['fromToken'] = fromToken;
             }
 
-            if (toDLTNetwork !== undefined) {
-                for (const [key, value] of Object.entries(toDLTNetwork)) {
-                    localVarQueryParameter[key] = value;
-                }
+            if (toDLTNetworkId !== undefined) {
+                localVarQueryParameter['toDLTNetwork.id'] = toDLTNetworkId;
+            }
+
+            if (toDLTNetworkLedgerType !== undefined) {
+                localVarQueryParameter['toDLTNetwork.ledgerType'] = toDLTNetworkLedgerType;
             }
 
             if (toToken !== undefined) {
@@ -4695,18 +4705,20 @@ export const TransactionApiFp = function(configuration?: Configuration) {
         /**
          * Get a list of possible routes for swapping one asset for another across multiple exchanges
          * @summary Get a list of routes for a gateway-to-gateway asset transfer
-         * @param {TransactRequestSourceAssetNetworkId} fromNetworkID The sending DLT Network.
+         * @param {string} fromNetworkIDId The sending DLT Network identifier.
+         * @param {GetRoutesFromNetworkIDLedgerTypeEnum} fromNetworkIDLedgerType The sending DLT Network ledger type.
          * @param {string} fromAmount The amount that should be sent including all decimals.
          * @param {string} fromToken The token that should be transferred. Can be the address or the symbol.
-         * @param {TransactRequestSourceAssetNetworkId} toDLTNetwork The receiving DLT Network.
+         * @param {string} toDLTNetworkId The receiving DLT Network identifier.
+         * @param {GetRoutesToDLTNetworkLedgerTypeEnum} toDLTNetworkLedgerType The receiving DLT Network ledger type.
          * @param {string} toToken The token that should be transferred to. Can be the address or the symbol.
          * @param {string} fromAddress The sending wallet address.
          * @param {string} toAddress The receiving wallet address. If none is provided, the fromAddress will be used.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getRoutes(fromNetworkID: TransactRequestSourceAssetNetworkId, fromAmount: string, fromToken: string, toDLTNetwork: TransactRequestSourceAssetNetworkId, toToken: string, fromAddress: string, toAddress: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetRoutes200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getRoutes(fromNetworkID, fromAmount, fromToken, toDLTNetwork, toToken, fromAddress, toAddress, options);
+        async getRoutes(fromNetworkIDId: string, fromNetworkIDLedgerType: GetRoutesFromNetworkIDLedgerTypeEnum, fromAmount: string, fromToken: string, toDLTNetworkId: string, toDLTNetworkLedgerType: GetRoutesToDLTNetworkLedgerTypeEnum, toToken: string, fromAddress: string, toAddress: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetRoutes200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getRoutes(fromNetworkIDId, fromNetworkIDLedgerType, fromAmount, fromToken, toDLTNetworkId, toDLTNetworkLedgerType, toToken, fromAddress, toAddress, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['TransactionApi.getRoutes']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -4755,18 +4767,20 @@ export const TransactionApiFactory = function (configuration?: Configuration, ba
         /**
          * Get a list of possible routes for swapping one asset for another across multiple exchanges
          * @summary Get a list of routes for a gateway-to-gateway asset transfer
-         * @param {TransactRequestSourceAssetNetworkId} fromNetworkID The sending DLT Network.
+         * @param {string} fromNetworkIDId The sending DLT Network identifier.
+         * @param {GetRoutesFromNetworkIDLedgerTypeEnum} fromNetworkIDLedgerType The sending DLT Network ledger type.
          * @param {string} fromAmount The amount that should be sent including all decimals.
          * @param {string} fromToken The token that should be transferred. Can be the address or the symbol.
-         * @param {TransactRequestSourceAssetNetworkId} toDLTNetwork The receiving DLT Network.
+         * @param {string} toDLTNetworkId The receiving DLT Network identifier.
+         * @param {GetRoutesToDLTNetworkLedgerTypeEnum} toDLTNetworkLedgerType The receiving DLT Network ledger type.
          * @param {string} toToken The token that should be transferred to. Can be the address or the symbol.
          * @param {string} fromAddress The sending wallet address.
          * @param {string} toAddress The receiving wallet address. If none is provided, the fromAddress will be used.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getRoutes(fromNetworkID: TransactRequestSourceAssetNetworkId, fromAmount: string, fromToken: string, toDLTNetwork: TransactRequestSourceAssetNetworkId, toToken: string, fromAddress: string, toAddress: string, options?: RawAxiosRequestConfig): AxiosPromise<GetRoutes200Response> {
-            return localVarFp.getRoutes(fromNetworkID, fromAmount, fromToken, toDLTNetwork, toToken, fromAddress, toAddress, options).then((request) => request(axios, basePath));
+        getRoutes(fromNetworkIDId: string, fromNetworkIDLedgerType: GetRoutesFromNetworkIDLedgerTypeEnum, fromAmount: string, fromToken: string, toDLTNetworkId: string, toDLTNetworkLedgerType: GetRoutesToDLTNetworkLedgerTypeEnum, toToken: string, fromAddress: string, toAddress: string, options?: RawAxiosRequestConfig): AxiosPromise<GetRoutes200Response> {
+            return localVarFp.getRoutes(fromNetworkIDId, fromNetworkIDLedgerType, fromAmount, fromToken, toDLTNetworkId, toDLTNetworkLedgerType, toToken, fromAddress, toAddress, options).then((request) => request(axios, basePath));
         },
         /**
          * Allows users to queue intents for transactions based on specified parameters.
@@ -4809,18 +4823,20 @@ export class TransactionApi extends BaseAPI {
     /**
      * Get a list of possible routes for swapping one asset for another across multiple exchanges
      * @summary Get a list of routes for a gateway-to-gateway asset transfer
-     * @param {TransactRequestSourceAssetNetworkId} fromNetworkID The sending DLT Network.
+     * @param {string} fromNetworkIDId The sending DLT Network identifier.
+     * @param {GetRoutesFromNetworkIDLedgerTypeEnum} fromNetworkIDLedgerType The sending DLT Network ledger type.
      * @param {string} fromAmount The amount that should be sent including all decimals.
      * @param {string} fromToken The token that should be transferred. Can be the address or the symbol.
-     * @param {TransactRequestSourceAssetNetworkId} toDLTNetwork The receiving DLT Network.
+     * @param {string} toDLTNetworkId The receiving DLT Network identifier.
+     * @param {GetRoutesToDLTNetworkLedgerTypeEnum} toDLTNetworkLedgerType The receiving DLT Network ledger type.
      * @param {string} toToken The token that should be transferred to. Can be the address or the symbol.
      * @param {string} fromAddress The sending wallet address.
      * @param {string} toAddress The receiving wallet address. If none is provided, the fromAddress will be used.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public getRoutes(fromNetworkID: TransactRequestSourceAssetNetworkId, fromAmount: string, fromToken: string, toDLTNetwork: TransactRequestSourceAssetNetworkId, toToken: string, fromAddress: string, toAddress: string, options?: RawAxiosRequestConfig) {
-        return TransactionApiFp(this.configuration).getRoutes(fromNetworkID, fromAmount, fromToken, toDLTNetwork, toToken, fromAddress, toAddress, options).then((request) => request(this.axios, this.basePath));
+    public getRoutes(fromNetworkIDId: string, fromNetworkIDLedgerType: GetRoutesFromNetworkIDLedgerTypeEnum, fromAmount: string, fromToken: string, toDLTNetworkId: string, toDLTNetworkLedgerType: GetRoutesToDLTNetworkLedgerTypeEnum, toToken: string, fromAddress: string, toAddress: string, options?: RawAxiosRequestConfig) {
+        return TransactionApiFp(this.configuration).getRoutes(fromNetworkIDId, fromNetworkIDLedgerType, fromAmount, fromToken, toDLTNetworkId, toDLTNetworkLedgerType, toToken, fromAddress, toAddress, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -4835,6 +4851,26 @@ export class TransactionApi extends BaseAPI {
     }
 }
 
+export const GetRoutesFromNetworkIDLedgerTypeEnum = {
+    Besu1X: 'BESU_1X',
+    Besu2X: 'BESU_2X',
+    Burrow0X: 'BURROW_0X',
+    Corda4X: 'CORDA_4X',
+    Ethereum: 'ETHEREUM',
+    Fabric2: 'FABRIC_2',
+    Sawtooth1X: 'SAWTOOTH_1X',
+} as const;
+export type GetRoutesFromNetworkIDLedgerTypeEnum = typeof GetRoutesFromNetworkIDLedgerTypeEnum[keyof typeof GetRoutesFromNetworkIDLedgerTypeEnum];
+export const GetRoutesToDLTNetworkLedgerTypeEnum = {
+    Besu1X: 'BESU_1X',
+    Besu2X: 'BESU_2X',
+    Burrow0X: 'BURROW_0X',
+    Corda4X: 'CORDA_4X',
+    Ethereum: 'ETHEREUM',
+    Fabric2: 'FABRIC_2',
+    Sawtooth1X: 'SAWTOOTH_1X',
+} as const;
+export type GetRoutesToDLTNetworkLedgerTypeEnum = typeof GetRoutesToDLTNetworkLedgerTypeEnum[keyof typeof GetRoutesToDLTNetworkLedgerTypeEnum];
 
 
 /**

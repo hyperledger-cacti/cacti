@@ -340,12 +340,18 @@ paths:
           verbLowerCase: get
           path: /api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/routes
       parameters:
-        - name: fromNetworkID
+        - name: fromNetworkID.id
           in: query
           schema:
-            $ref: '#/components/schemas/NetworkId'
+            type: string
           required: true
-          description: The sending DLT Network.
+          description: The sending DLT Network identifier.
+        - name: fromNetworkID.ledgerType
+          in: query
+          schema:
+            $ref: ../../../../../cactus-core-api/src/main/json/openapi.json#/components/schemas/LedgerType
+          required: true
+          description: The sending DLT Network ledger type.
         - name: fromAmount
           in: query
           schema:
@@ -358,12 +364,18 @@ paths:
             $ref: ./schemas.yml#/Address
           required: true
           description: The token that should be transferred. Can be the address or the symbol.
-        - name: toDLTNetwork
+        - name: toDLTNetwork.id
           in: query
           schema:
-            $ref: '#/components/schemas/NetworkId'
+            type: string
           required: true
-          description: The receiving DLT Network.
+          description: The receiving DLT Network identifier.
+        - name: toDLTNetwork.ledgerType
+          in: query
+          schema:
+            $ref: ../../../../../cactus-core-api/src/main/json/openapi.json#/components/schemas/LedgerType
+          required: true
+          description: The receiving DLT Network ledger type.
         - name: toToken
           in: query
           schema:

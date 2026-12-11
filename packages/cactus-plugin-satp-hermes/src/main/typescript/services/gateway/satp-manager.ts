@@ -27,6 +27,11 @@ import { Stage1ServerService } from "../../core/stage-services/server/stage1-ser
 import { Stage2ServerService } from "../../core/stage-services/server/stage2-server-service";
 import { Stage3ServerService } from "../../core/stage-services/server/stage3-server-service";
 import { SATPSession } from "../../core/satp-session";
+import { RollbackStrategyFactory } from "../../core/crash-management/rollback/rollback-strategy-factory";
+import {
+  checkAbortEffectiveness,
+  getLastReceivedMessageType,
+} from "../../core/stage-services/protocol-message-service";
 import { GatewayIdentity, GatewayCredential } from "../../core/types";
 import { Stage0ClientService } from "../../core/stage-services/client/stage0-client-service";
 import { Stage1ClientService } from "../../core/stage-services/client/stage1-client-service";
@@ -49,7 +54,10 @@ import { Stage2SATPHandler } from "../../core/stage-handlers/stage2-handler";
 import { Stage3SATPHandler } from "../../core/stage-handlers/stage3-handler";
 import { SATPCrossChainManager } from "../../cross-chain-mechanisms/satp-cc-manager";
 import { GatewayOrchestrator } from "./gateway-orchestrator";
-import { State } from "../../generated/proto/cacti/satp/v13/session/session_pb";
+import {
+  State,
+  Type,
+} from "../../generated/proto/cacti/satp/v13/session/session_pb";
 import type { SessionData } from "../../generated/proto/cacti/satp/v13/session/session_pb";
 import type { SatpStage0Service } from "../../generated/proto/cacti/satp/v13/service/stage_0_pb";
 import type { SatpStage1Service } from "../../generated/proto/cacti/satp/v13/service/stage_1_pb";
@@ -1267,6 +1275,93 @@ export class SATPManager {
           this.logger.error(`${fnTag}, Failed to transact\nError: ${error}`);
           throw new TransactError(fnTag, error);
         }
+      } catch (error) {
+        span.setStatus({
+          code: SpanStatusCode.ERROR,
+          message: String(error),
+        });
+        span.recordException(error);
+        throw error;
+      } finally {
+        span.end();
+      }
+    });
+  }
+
+  public async cancelSession(sessionID: string): Promise<boolean> {
+    const fnTag = `${SATPManager.CLASS_NAME}#cancelSession()`;
+    const { span, context: ctx } = this.monitorService.startSpan(fnTag);
+    return context.with(ctx, async () => {
+      try {
+        const session = this.sessions.get(sessionID);
+        if (!session) {
+          return false;
+        }
+
+        const roles: Array<{ role: Type; data: SessionData }> = [];
+        if (session.hasClientSessionData()) {
+          roles.push({
+            role: Type.CLIENT,
+            data: session.getClientSessionData(),
+          });
+        }
+        if (session.hasServerSessionData()) {
+          roles.push({
+            role: Type.SERVER,
+            data: session.getServerSessionData(),
+          });
+        }
+        if (roles.length === 0) {
+          return false;
+        }
+
+        const terminalStates = new Set<State>([
+          State.COMPLETED,
+          State.REJECTED,
+          State.CONDITIONAL_REJECTED,
+          State.ERROR,
+        ]);
+        for (const { data } of roles) {
+          if (terminalStates.has(data.state)) {
+            return false;
+          }
+          const lastReceived = getLastReceivedMessageType(data);
+          const effectiveness = checkAbortEffectiveness(
+            lastReceived ?? MessageType.UNSPECIFIED,
+          );
+          if (!effectiveness.effective) {
+            this.logger.warn(
+              `${fnTag}, Cancel rejected for session ${sessionID}: ${effectiveness.reason}`,
+            );
+            return false;
+          }
+        }
+
+        for (const { data } of roles) {
+          data.state = State.REJECTED;
+        }
+
+        const factory = new RollbackStrategyFactory(
+          this.ccManager.getClientBridgeManagerInterface(),
+          this.logger,
+          this.monitorService,
+        );
+        for (const { role, data } of roles) {
+          if (data.hashes) {
+            const strategy = factory.createStrategy(data);
+            const rollbackState = await strategy.execute(session, role);
+            await strategy.cleanup(session, rollbackState);
+          }
+          await this.dbLogger.persistLogEntry({
+            sessionId: data.id || sessionID,
+            type: "cancel",
+            operation: "done",
+            data: safeStableStringify(data),
+            sequenceNumber: Number(data.lastSequenceNumber ?? 0),
+          });
+        }
+
+        return true;
       } catch (error) {
         span.setStatus({
           code: SpanStatusCode.ERROR,
