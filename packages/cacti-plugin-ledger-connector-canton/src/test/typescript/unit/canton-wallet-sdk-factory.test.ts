@@ -156,6 +156,45 @@ describe("Canton connector: wallet-sdk-factory", () => {
     },
   };
 
+  test("checks package vetting through the connector's ledger provider", async () => {
+    const { captured, factory } = createFactoryFixture();
+    const sdk = await factory.create({
+      auth,
+      ledgerClientUrl: "http://127.0.0.1:7575",
+    });
+    const packageId = "a".repeat(64);
+    const client = captured.ledgerClient as Record<string, jest.Mock>;
+    client.getWithRetry.mockResolvedValue({ participantId: "PAR::p::1" });
+    client.postWithRetry.mockResolvedValue({
+      vettedPackages: [
+        {
+          participantId: "PAR::p::1",
+          synchronizerId: "sync::1",
+          topologySerial: 1,
+          packages: [{ packageId }],
+        },
+      ],
+      nextPageToken: "",
+    });
+
+    const packages = sdk.packages!;
+    await expect(packages.isVetted(packageId, "sync::1")).resolves.toBe(true);
+    expect(client.postWithRetry).toHaveBeenCalledWith(
+      "/v2/package-vetting/list",
+      expect.objectContaining({
+        packageMetadataFilter: { packageIds: [packageId] },
+      }),
+      undefined,
+      {},
+      { headers: { "Content-Type": "application/json" } },
+    );
+
+    await sdk.dispose?.();
+    await expect(packages.isVetted(packageId, "sync::1")).rejects.toThrow(
+      "disposed",
+    );
+  });
+
   test("revalidates the token's user ID on the ledger for INVALID_TOKEN", async () => {
     const { captured, factory, sdkCreate } = createFactoryFixture();
     await factory.create({ auth, ledgerClientUrl: "http://127.0.0.1:7575" });
