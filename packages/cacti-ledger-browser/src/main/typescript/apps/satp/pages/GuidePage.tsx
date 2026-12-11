@@ -176,7 +176,18 @@ export default function GuidePage() {
       <Stack spacing={3}>
         <Step index={1} title="Start a SATP Hermes gateway (with Prometheus)">
           <Typography variant="body2">
-            From the repository root (first build takes a few minutes; the
+            The gateway&apos;s example configuration connects to an Ethereum
+            test network on port 8545, and the gateway does not start without
+            one:
+          </Typography>
+          <CommandBlock
+            command={
+              "docker run -d --rm --name satp-ethereum-ledger -p 127.0.0.1:8545:8545 \\\n" +
+              "  --entrypoint anvil ghcr.io/foundry-rs/foundry:v1.5.1 --host 0.0.0.0"
+            }
+          />
+          <Typography variant="body2">
+            Then, from the repository root (first build takes a few minutes; the
             compose also starts Grafana on :3000 and Prometheus on :9090 — the
             gateway REST API is published on host port 3012):
           </Typography>

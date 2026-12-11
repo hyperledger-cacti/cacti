@@ -105,6 +105,12 @@ export interface SatpTimelineEvent {
   /** Epoch milliseconds. */
   timestampMs?: number;
   snapshot?: SatpSessionSnapshot;
+  /**
+   * The log entry's `data` string exactly as the gateway sent it. `snapshot`
+   * is the parsed view of it: absent for malformed JSON, and JSON numbers
+   * beyond double precision are rounded - so evidence exports use this.
+   */
+  rawData?: string;
 }
 
 export interface SatpSessionDetail {
@@ -270,6 +276,7 @@ export function buildTimeline(
           ? finiteNumber(Number(entry.session.timestamp))
           : undefined),
       snapshot: parseSessionSnapshot(entry.session.data),
+      rawData: entry.session.data,
     }));
 }
 

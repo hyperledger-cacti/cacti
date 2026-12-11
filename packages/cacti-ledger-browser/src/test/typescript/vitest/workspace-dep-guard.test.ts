@@ -1,5 +1,5 @@
 /**
- * CI-enforceable workspace-dependency guard for `cacti-ledger-browser`.
+ * Workspace-dependency guard for `cacti-ledger-browser`.
  *
  * The app keeps a "zero workspace dependencies" posture: on 2026-09-17 the
  * working tree briefly declared `@hyperledger-cacti/cactus-plugin-satp-hermes`
@@ -7,10 +7,10 @@
  * into the browser bundle and coupled the standalone frontend to the
  * gateway package. The predicate below fails on any `@hyperledger-cacti/*`
  * or `@hyperledger/*` entry in `dependencies` / `peerDependencies`
- * (`devDependencies` are exempt - build/test-time tooling is fine), so the
- * violation class is now structurally impossible to reintroduce silently:
- * this suite is part of the package's `test:unit` and fails CI if the
- * dependency reappears in `package.json`.
+ * (`devDependencies` are exempt - build/test-time tooling is fine).
+ *
+ * It runs with the package's `test:unit` script. No CI workflow runs that
+ * script yet, so for now this catches a regression only when run locally.
  *
  * No network access happens in this suite (reads a local file only).
  */

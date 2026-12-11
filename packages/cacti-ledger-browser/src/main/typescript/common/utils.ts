@@ -82,8 +82,10 @@ const FORBIDDEN_URL_CHARS = /[\u0000-\u0020\\\u007F-\uFFFF]/;
  *   semantics. Protocol-relative URLs (`//host`) have no scheme and fail
  *   parsing without a base URL, so they are rejected.
  */
-export function isHttpUrl(urlString?: string): boolean {
-  if (!urlString) {
+export function isHttpUrl(urlString?: unknown): boolean {
+  // Callers validate JSON from the config store, so the declared type may be
+  // a lie: RegExp/URL would coerce e.g. `["https://host"]` to a valid string.
+  if (typeof urlString !== "string" || urlString === "") {
     return false;
   }
 

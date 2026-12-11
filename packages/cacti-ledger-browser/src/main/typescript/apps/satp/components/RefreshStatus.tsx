@@ -4,14 +4,16 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import React from "react";
 
+import { useSatpPolling } from "../context/PollingContext";
 import { formatAbsoluteTime, formatRelativeTime } from "../format";
 
 /**
  * Live refresh indicator for polled views: shows how old the displayed data
  * is ("Updated 12s ago", ticking) and the honest polling state - `live`
- * while healthy, `refreshing` during a fetch, `backing off` while the
- * endpoint keeps failing (the polling backoff then stretches the interval,
- * so a fixed "every Ns" caption would be a lie).
+ * while healthy, `refreshing` during a fetch, `paused` while the viewer
+ * has paused polling, `backing off` while the endpoint keeps failing (the
+ * polling backoff then stretches the interval, so a fixed "every Ns"
+ * caption would be a lie).
  *
  * `nowMs` exists for tests; production ticks once per second.
  */
@@ -27,6 +29,7 @@ export default function RefreshStatus({
   isFetching: boolean;
   nowMs?: number;
 }) {
+  const paused = useSatpPolling()?.paused ?? false;
   const [tickedNow, setTickedNow] = React.useState<number>(nowMs ?? Date.now());
 
   React.useEffect(() => {
@@ -50,6 +53,8 @@ export default function RefreshStatus({
 
   const chip = isFetching ? (
     <Chip size="small" variant="outlined" color="info" label="refreshing" />
+  ) : paused ? (
+    <Chip size="small" variant="outlined" label="paused" />
   ) : isError ? (
     <Chip size="small" color="warning" label="backing off" />
   ) : (

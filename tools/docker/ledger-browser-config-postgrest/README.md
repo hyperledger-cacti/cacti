@@ -6,7 +6,7 @@ through the exact REST surface `supabase-js` expects.
 
 | Container | Host port | Purpose |
 |-----------|-----------|---------|
-| `config-gateway` (nginx) | **127.0.0.1:8000** | publishes PostgREST under `/rest/v1/`, with CORS limited to the ledger browser's own origins |
+| `config-gateway` (nginx) | **127.0.0.1:8000** | publishes PostgREST under `/rest/v1/`, refusing browser requests from other websites |
 | `config-api` (PostgREST) | — (internal) | REST API over the database |
 | `config-db` (Postgres 16) | — (internal) | holds `gui_app_config` / `plugin_status`, **seeded with one SATP Inspector instance without gateways** |
 
@@ -39,10 +39,16 @@ This is a single-operator, local profile: the store has no authentication
 and the browser writes to it (adding and configuring apps). So:
 
 - the store is published on **127.0.0.1 only**, and
-- CORS only answers the ledger browser's own origins: `localhost` /
-  `127.0.0.1` on ports **3001** (dev server), **4173** (`vite preview`) and
-  **8080** (the Docker image). Other websites open in the same browser
-  cannot read or change the app configuration.
+- requests that carry an `Origin` header are refused (`403`) unless it is
+  the ledger browser's own: `localhost` / `127.0.0.1` on ports **3001** (dev
+  server), **4173** (`vite preview`) and **8080** (the Docker image). Web
+  pages from other sites therefore cannot change the app configuration.
+  CORS alone would only stop them from reading the response, not from
+  submitting a form to the store.
+
+Requests without an `Origin` header (`curl` and other command-line clients)
+are accepted. The check is not authentication: anything that runs on this
+machine can read and change the store.
 
 Serving the browser on another host or port? Set `LEDGER_BROWSER_ALLOWED_HOSTS`
 (a `host:port` regular expression) when starting the stack:

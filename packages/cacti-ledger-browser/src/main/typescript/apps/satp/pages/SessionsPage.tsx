@@ -38,7 +38,10 @@ import {
   StyledTableCell,
   StyledTableCellHeader,
 } from "../../../components/ui/UITableListing/StyledTableCell";
-import { ClickableTableRow } from "../../../components/ui/UITableListing/ClickableTableRow";
+import {
+  ClickableTableRow,
+  RowAction,
+} from "../../../components/ui/UITableListing/ClickableTableRow";
 import StatusChip from "../components/StatusChip";
 import SectionTitle from "../components/SectionTitle";
 import RefreshStatus from "../components/RefreshStatus";
@@ -88,12 +91,26 @@ function LedgerPath({ row }: { row: SatpSessionRow }) {
   );
 }
 
+/** Route of a session's detail page, relative to the sessions page. */
+function sessionPath(row: SatpSessionRow): string {
+  return `session/${encodeURIComponent(row.sessionId)}`;
+}
+
 function SessionRowCells({ row }: { row: SatpSessionRow }) {
   return (
     <>
       <StyledTableCell>
         <Box sx={{ fontFamily: MONOSPACE, fontSize: 13 }}>
-          <ShortenedTypography text={row.sessionId} maxWidth={260} />
+          <RowAction
+            to={sessionPath(row)}
+            aria-label={`Open session ${row.sessionId}`}
+          >
+            <ShortenedTypography
+              component="span"
+              text={row.sessionId}
+              maxWidth={260}
+            />
+          </RowAction>
         </Box>
       </StyledTableCell>
       <StyledTableCell>
@@ -474,13 +491,13 @@ export default function SessionsPage() {
               <StyledTableCellHeader>Stage</StyledTableCellHeader>
               <StyledTableCellHeader>Ledger Path</StyledTableCellHeader>
               <StyledTableCellHeader>Asset</StyledTableCellHeader>
-              <StyledTableCellHeader>Seen on</StyledTableCellHeader>
               <SortableHeaderCell
                 label="Last Activity"
                 field="lastActivity"
                 sort={sort}
                 onSort={onSort}
               />
+              <StyledTableCellHeader>Seen on</StyledTableCellHeader>
               <SortableHeaderCell
                 label="Events"
                 field="eventCount"
@@ -495,9 +512,7 @@ export default function SessionsPage() {
               visible.map((row) => (
                 <ClickableTableRow
                   key={row.sessionId}
-                  onClick={() =>
-                    navigate(`session/${encodeURIComponent(row.sessionId)}`)
-                  }
+                  onClick={() => navigate(sessionPath(row))}
                 >
                   <SessionRowCells row={row} />
                 </ClickableTableRow>

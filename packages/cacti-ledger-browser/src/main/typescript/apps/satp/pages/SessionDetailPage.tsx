@@ -59,6 +59,7 @@ import {
 import { ManageGatewaysDialog } from "../components/SatpGatewayToolbar";
 import { useSatpOptions } from "../hooks";
 import {
+  fetchFullSessionHistory,
   satpPromInstantQuery,
   satpSessionDetailQuery,
   satpSessionProofsQuery,
@@ -178,6 +179,7 @@ function SummaryHeader({
   durationMs,
   lastTransition,
   onExport,
+  exporting,
 }: {
   sessionId: string;
   status?: {
@@ -198,6 +200,8 @@ function SummaryHeader({
   };
   /** Downloads the audit bundle; omitted when no detail data is loaded. */
   onExport?: () => void;
+  /** True while the full history for the export is being fetched. */
+  exporting?: boolean;
 }) {
   return (
     <Card variant="outlined" sx={{ marginBottom: 3 }}>
@@ -267,8 +271,9 @@ function SummaryHeader({
                 variant="outlined"
                 startIcon={<DownloadIcon />}
                 onClick={onExport}
+                disabled={exporting}
               >
-                Export audit bundle
+                {exporting ? "Exporting…" : "Export audit bundle"}
               </Button>
             )}
           </Stack>
@@ -1019,6 +1024,7 @@ export default function SessionDetailPage() {
   const { gateways } = useSatpGatewayContext();
   const [expandedSeq, setExpandedSeq] = React.useState<number | null>(null);
   const [manageGatewaysOpen, setManageGatewaysOpen] = React.useState(false);
+  const [exporting, setExporting] = React.useState(false);
   const [timelineGatewayUrl, setTimelineGatewayUrl] = React.useState<
     string | undefined
   >(undefined);
@@ -1082,6 +1088,33 @@ export default function SessionDetailPage() {
       ? Math.max(...eventTimestamps) - Math.min(...eventTimestamps)
       : undefined;
 
+  // The page shows a recent audit window; the export is evidence, so it asks
+  // the gateway for everything it has on the session instead of passing the
+  // window off as the whole story.
+  const exportAuditBundle = async () => {
+    if (!sessionId) {
+      return;
+    }
+    setExporting(true);
+    try {
+      const history = await fetchFullSessionHistory(sourceOptions, sessionId);
+      downloadJson(
+        `satp-${sessionId}-audit-bundle.json`,
+        buildAuditBundle(history.detail, history.status, {
+          gateway: { url: sourceGatewayUrl, name: sourceGateway?.name },
+          auditWindow: history.auditWindow,
+        }),
+      );
+    } catch (exportError) {
+      showNotification(
+        `Could not export the audit bundle: ${exportError}`,
+        "error",
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
   if (!sessionId || isPending) {
     return (
       <Box>
@@ -1114,15 +1147,8 @@ export default function SessionDetailPage() {
               }
             : undefined
         }
-        onExport={
-          detail
-            ? () =>
-                downloadJson(
-                  `satp-${sessionId}-audit-bundle.json`,
-                  buildAuditBundle(detail, status),
-                )
-            : undefined
-        }
+        onExport={detail ? () => void exportAuditBundle() : undefined}
+        exporting={exporting}
       />
 
       {isError && (

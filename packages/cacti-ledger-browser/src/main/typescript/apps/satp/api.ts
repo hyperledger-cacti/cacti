@@ -36,6 +36,24 @@ import { DemoSatpAdminApi } from "./demo/demo-api";
  */
 const SATP_OAPI_PREFIX = "/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes";
 
+/** `http://host:1/` + `/path` must not become `http://host:1//path`. */
+function stripTrailingSlashes(url: string): string {
+  return url.trim().replace(/\/+$/, "");
+}
+
+/**
+ * Percent-encodes every reserved character of a query parameter. axios
+ * deliberately leaves `:`, `$` and `,` as they are, but the gateway's
+ * OpenAPI validation answers 400 to reserved characters in a query - and
+ * every audit request carries ISO 8601 timestamps, which contain colons.
+ */
+function encodeQueryValue(value: string): string {
+  return encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+}
+
 /** The admin endpoints the inspector reads (real gateway or demo data). */
 export interface SatpAdminApi {
   getHealthCheck(): Promise<AxiosResponse<SatpHealthcheckResponse>>;
@@ -62,14 +80,17 @@ export class SatpGatewayAdminApi implements SatpAdminApi {
   private readonly basePath: string;
 
   constructor(options: { basePath?: string } = {}) {
-    this.basePath = options.basePath ?? "";
+    this.basePath = stripTrailingSlashes(options.basePath ?? "");
   }
 
   private get<T>(
     path: string,
     config: AxiosRequestConfig = {},
   ): Promise<AxiosResponse<T>> {
-    return axios.get<T>(`${this.basePath}${path}`, config);
+    return axios.get<T>(`${this.basePath}${path}`, {
+      ...config,
+      paramsSerializer: { encode: encodeQueryValue },
+    });
   }
 
   /** Liveness of the gateway OAPI server. */
@@ -265,7 +286,7 @@ export async function fetchPromInstant(
   query: string,
 ): Promise<number | null> {
   const response = await axios.get<PromQueryResponse>(
-    `${prometheusUrl}/api/v1/query`,
+    `${stripTrailingSlashes(prometheusUrl)}/api/v1/query`,
     { params: { query } },
   );
   const sample = response.data.data?.result?.[0];
@@ -286,7 +307,7 @@ export async function fetchPromRange(
   stepSeconds: number,
 ): Promise<PromRangeSeries[]> {
   const response = await axios.get<PromQueryResponse>(
-    `${prometheusUrl}/api/v1/query_range`,
+    `${stripTrailingSlashes(prometheusUrl)}/api/v1/query_range`,
     {
       params: {
         query,

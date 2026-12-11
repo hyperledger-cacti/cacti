@@ -157,8 +157,8 @@ app.
 ### Docker deployment
 
 The package ships a production image recipe — multi-stage `Dockerfile`
-(builder: `node:22-alpine` + corepack yarn 4.13.0, standalone install +
-`vite build` with the `.env.template` placeholder env; serve:
+(builder: `node:22-alpine`, dependencies installed from the repository's
+`yarn.lock`, `vite build` without any build-time env; serve:
 `nginx:1.27-alpine`, non-root, healthcheck on `/`) with the round-4
 hardening headers enforced by `nginx.conf` (CSP with `script-src 'self'`,
 `nosniff`, `no-referrer`), SPA fallback (`try_files $uri /index.html`),
@@ -166,8 +166,8 @@ gzip and immutable caching for hashed assets; `/config.js` is served
 `Cache-Control: no-store` so environment retargets apply immediately.
 
 ```sh
-# Build (context = this package directory):
-docker build -t cacti-ledger-browser packages/cacti-ledger-browser
+# Build (from the repository root, which is the build context):
+docker build -f packages/cacti-ledger-browser/Dockerfile -t cacti-ledger-browser .
 # Run:
 docker run --rm -p 8080:8080 cacti-ledger-browser
 # Retarget at runtime (no rebuild):
@@ -181,8 +181,9 @@ curl -sI http://localhost:8080/ | grep -Ei 'content-security-policy|x-content-ty
 ```
 
 `docker-compose.example.yml` wires the browser together with a SATP Hermes
-gateway (mirroring `packages/cactus-plugin-satp-hermes/docker-compose-satp.yml`)
-and the optional `grafana/otel-lgtm` observability stack, with the browser's
+gateway (mirroring `packages/cactus-plugin-satp-hermes/docker-compose-satp.yml`),
+the Ethereum test network its example configuration needs, and the optional
+`grafana/otel-lgtm` observability stack, with the browser's
 `config.js` bind-mounted over the image default. Point its
 `satpGatewayUrl`/`satpPrometheusUrl` at the **host-side** published ports
 (`http://localhost:3012`, `http://localhost:9090`) — the app runs in the
@@ -190,9 +191,9 @@ user's browser, not inside the compose network.
 
 **What works without a backend** (verified against the production bundle):
 
-- With an unreachable/invalid Supabase config store the app shows its designed
-  full-screen **Connection Error** state and nothing else — this is by design:
-  the app instance list lives in the `gui_app_config` table. The failure is
+- With an unreachable/invalid Supabase config store the app shell shows a
+  dismissible **Connection Error** dialog and a banner with **Retry**, and no
+  apps: their list lives in the `gui_app_config` table. The failure is
   graceful (no white screen, no unhandled errors).
 - Once the config store answers, the app shell renders (header, application
   cards, **Add Application** wizard) even with no other backend present. The
@@ -215,7 +216,7 @@ SPA fallback, gzip and `server_tokens off`. On other hosting layers,
 replicate the same headers there; e.g. for nginx:
 
 ```nginx
-add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: http: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header Referrer-Policy "no-referrer" always;
 ```
@@ -224,13 +225,14 @@ or Netlify (`_headers` next to the published directory):
 
 ```
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: http: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 ```
 
 (`connect-src` must allow the http(s) origins of the Supabase instance, SATP
-gateways and Prometheus endpoints users configure at runtime.)
+gateways and Prometheus endpoints users configure at runtime; `img-src` must
+allow the hosts of the NFT artwork the Ethereum browser shows.)
 
 ## Testing
 

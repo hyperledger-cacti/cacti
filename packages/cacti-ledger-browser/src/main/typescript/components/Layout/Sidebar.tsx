@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { alpha, type Theme } from "@mui/material/styles";
+import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import List from "@mui/material/List";
@@ -24,6 +25,8 @@ import AppsIcon from "@mui/icons-material/Apps";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 
 import { AppInstance } from "../../common/types/app";
+import { guiAppConfig } from "../../common/queries";
+import { getLedgerBrowserConfig } from "../../common/runtime-config";
 import { patchAppRoutePath } from "../../common/utils";
 import { NewAppDialog } from "../../pages/home/AddApplicationPopupCard";
 
@@ -210,6 +213,30 @@ function getAppIcon(app: AppInstance) {
   return <AppsIcon fontSize="small" />;
 }
 
+/**
+ * The config store the shell uses and whether its app list could be read.
+ * Only observes the query owned by `App` - it never fetches on its own.
+ */
+function useConfigStoreStatus() {
+  const { status } = useQuery({ ...guiAppConfig(), enabled: false });
+  const url = getLedgerBrowserConfig().supabaseUrl;
+  let host = url;
+  try {
+    host = new URL(url).host;
+  } catch {
+    // Show the configured value as it is.
+  }
+  return {
+    url,
+    host,
+    ...(status === "success"
+      ? { label: "Connected", color: "success.main" }
+      : status === "error"
+        ? { label: "Not reachable", color: "error.main" }
+        : { label: "Connecting", color: "text.disabled" }),
+  };
+}
+
 /** Text color of the active entry: green-900 in light, green-500 in dark. */
 const activeTextColor = (theme: Theme) =>
   theme.palette.mode === "dark"
@@ -234,6 +261,7 @@ export default function Sidebar({
   });
 
   const [newAppOpen, setNewAppOpen] = useState(false);
+  const configStore = useConfigStoreStatus();
 
   const isCollapsed =
     externalCollapsed !== undefined ? externalCollapsed : internalCollapsed;
@@ -337,7 +365,7 @@ export default function Sidebar({
           )}
         </Box>
 
-        {/* Connected Environment Widget (Headlamp "Clusters" context) */}
+        {/* Config store widget (Headlamp "Clusters" context) */}
         {!isCollapsed ? (
           <Box
             sx={{
@@ -365,7 +393,7 @@ export default function Sidebar({
                     lineHeight: 1.1,
                   }}
                 >
-                  Network Context
+                  App config store
                 </Typography>
                 <Stack direction="row" spacing={0.75} alignItems="center">
                   <Box
@@ -373,11 +401,13 @@ export default function Sidebar({
                       width: 6,
                       height: 6,
                       borderRadius: "50%",
-                      bgcolor: "primary.main",
+                      flexShrink: 0,
+                      bgcolor: configStore.color,
                     }}
                   />
                   <Typography
                     variant="body2"
+                    title={`${configStore.label}: ${configStore.url}`}
                     sx={{
                       fontSize: 12,
                       fontWeight: 600,
@@ -387,16 +417,25 @@ export default function Sidebar({
                       textOverflow: "ellipsis",
                     }}
                   >
-                    Local Environment
+                    {configStore.host}
                   </Typography>
                 </Stack>
+                <Typography
+                  variant="caption"
+                  sx={{ display: "block", color: "text.secondary" }}
+                >
+                  {configStore.label}
+                </Typography>
               </Box>
             </Stack>
           </Box>
         ) : (
           <Box sx={{ my: 1, display: "flex", justifyContent: "center" }}>
-            <Tooltip title="Connected: Local Environment" placement="right">
-              <IconButton size="small" sx={{ color: "primary.main" }}>
+            <Tooltip
+              title={`${configStore.label}: ${configStore.url}`}
+              placement="right"
+            >
+              <IconButton size="small" sx={{ color: configStore.color }}>
                 <HubOutlinedIcon fontSize="small" />
               </IconButton>
             </Tooltip>

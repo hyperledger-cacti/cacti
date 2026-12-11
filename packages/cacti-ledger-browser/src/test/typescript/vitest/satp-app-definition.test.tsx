@@ -138,6 +138,14 @@ describe("isHttpUrl adversarial cases", () => {
     expect(isHttpUrl("https://gateway.example.com\\\\admin")).toBe(false);
   });
 
+  it("rejects values that are not strings but would coerce to a URL", () => {
+    // Options come from JSON in the config store, so this can happen.
+    expect(isHttpUrl(["https://gateway.example.com"])).toBe(false);
+    expect(isHttpUrl({ toString: () => "https://gw.example.com" })).toBe(false);
+    expect(isHttpUrl(4010)).toBe(false);
+    expect(isHttpUrl(null)).toBe(false);
+  });
+
   it("still accepts ordinary http(s) endpoints after the tightening", () => {
     expect(isHttpUrl("http://localhost:4010")).toBe(true);
     expect(isHttpUrl("https://gateway.example.com/api/v1/audit")).toBe(true);
@@ -146,6 +154,20 @@ describe("isHttpUrl adversarial cases", () => {
 });
 
 describe("satpAppDefinition.createAppInstance", () => {
+  it.each(["counterpartyGatewayUrl", "prometheusUrl"])(
+    "rejects a %s that is not a string instead of crashing later",
+    (option) => {
+      expect(() =>
+        satpAppDefinition.createAppInstance(
+          makeGuiAppConfig({
+            gatewayUrl: "https://gateway.example.com:4010",
+            [option]: ["https://gateway.example.com"],
+          } as unknown as SatpAppOptions),
+        ),
+      ).toThrow(option);
+    },
+  );
+
   it("creates an instance for valid options, exposing the resolved gateway URL", () => {
     const options: SatpAppOptions = {
       gatewayUrl: "https://gateway.example.com:4010",

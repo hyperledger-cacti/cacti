@@ -1,5 +1,6 @@
 # Example production-style stack for the Cacti Ledger Browser + a SATP
-# Hermes gateway (+ optional Grafana OTel-LGTM observability backend).
+# Hermes gateway on a throwaway Ethereum test network (+ optional Grafana
+# OTel-LGTM observability backend).
 #
 # Usage:
 #   1. Create the browser's runtime configuration:
@@ -16,13 +17,14 @@
 #      The browser is then at http://localhost:4173/ .
 #
 # Mirrors packages/cactus-plugin-satp-hermes/docker-compose-satp.yml for
-# the gateway/LGTM services (image build, env, ports).
+# the gateway/LGTM services (image build, env, ports, configuration).
 
 services:
   ledger-browser:
     build:
-      context: .
-      dockerfile: Dockerfile
+      # Repository root: the image installs from the repository's yarn.lock.
+      context: ../..
+      dockerfile: packages/cacti-ledger-browser/Dockerfile
     # Once published, prefer the registry image instead of a local build:
     # image: ghcr.io/hyperledger-cacti/cacti-ledger-browser:<tag>
     ports:
@@ -39,7 +41,7 @@ services:
     # Local build mirrors packages/cactus-plugin-satp-hermes/docker-compose-satp.yml
     # (prerequisite: the plugin's dist/bundle/ncc, see its README). When a
     # registry image is available, prefer it instead:
-    #   image: ghcr.io/hyperledger-cacti/satp-hermes-gateway:<tag>
+    #   image: ghcr.io/hyperledger-cacti/cacti-satp-hermes-gateway:<tag>
     build:
       context: ../cactus-plugin-satp-hermes
       dockerfile: satp-hermes-gateway.Dockerfile
@@ -50,8 +52,25 @@ services:
       - 3010:3010/tcp # SERVER_PORT
       - 3011:3011/tcp # CLIENT_PORT
       - 3012:4010/tcp # API_PORT (OAPI on 4010 in-container)
+    volumes:
+      # The gateway does not start without a configuration. This is the
+      # plugin's example, which connects to the ethereum-ledger service
+      # below; replace it to connect your own ledgers.
+      - ../cactus-plugin-satp-hermes/src/examples/config/satp-gateway1-config.json:/opt/cacti/satp-hermes/config/config.json:ro
     depends_on:
       - otel-lgtm
+      - ethereum-ledger
+
+  # Throwaway Ethereum test network for the gateway's example configuration:
+  # the gateway deploys its contracts there on startup and exits when it
+  # cannot. Publishes no ports - never reuse its well-known keys elsewhere.
+  ethereum-ledger:
+    image: ghcr.io/foundry-rs/foundry:v1.5.1
+    entrypoint: ["anvil", "--host", "0.0.0.0"]
+    networks:
+      default:
+        # The host name the example configuration expects the ledger at.
+        aliases: [host.docker.internal]
 
   # Optional: Grafana + Prometheus + Loki + Tempo all-in-one.
   # https://grafana.com/blog/2024/03/13/an-opentelemetry-backend-in-a-docker-image-introducing-grafana/otel-lgtm/

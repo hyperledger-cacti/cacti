@@ -26,7 +26,10 @@ import {
   StyledTableCell,
   StyledTableCellHeader,
 } from "../../../components/ui/UITableListing/StyledTableCell";
-import { ClickableTableRow } from "../../../components/ui/UITableListing/ClickableTableRow";
+import {
+  ClickableTableRow,
+  RowAction,
+} from "../../../components/ui/UITableListing/ClickableTableRow";
 import SectionTitle from "../components/SectionTitle";
 import SatpQueryError from "../components/SatpQueryError";
 import MessageInspectorDialog from "../components/MessageInspectorDialog";
@@ -47,7 +50,13 @@ const STAGE_FILTER_LABELS: Record<StageFilter, string> = {
   "3": "Stage 3",
 };
 
-function MessageRowCells({ entry }: { entry: SatpMessageLogEntry }) {
+function MessageRowCells({
+  entry,
+  onInspect,
+}: {
+  entry: SatpMessageLogEntry;
+  onInspect: () => void;
+}) {
   return (
     <>
       <StyledTableCell>
@@ -86,9 +95,14 @@ function MessageRowCells({ entry }: { entry: SatpMessageLogEntry }) {
         </Stack>
       </StyledTableCell>
       <StyledTableCell>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-          {entry.type}
-        </Typography>
+        <RowAction
+          onClick={onInspect}
+          aria-label={`Inspect message ${entry.type} #${entry.sequenceNumber} of session ${entry.sessionId}`}
+        >
+          <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
+            {entry.type}
+          </Typography>
+        </RowAction>
       </StyledTableCell>
       <StyledTableCell>
         <Typography variant="body2" color="text.secondary">
@@ -274,7 +288,10 @@ export default function MessagesPage() {
                   key={`${entry.sessionId}-${entry.sequenceNumber}-${entry.auditEntryId ?? ""}`}
                   onClick={() => setInspected(entry)}
                 >
-                  <MessageRowCells entry={entry} />
+                  <MessageRowCells
+                    entry={entry}
+                    onInspect={() => setInspected(entry)}
+                  />
                 </ClickableTableRow>
               ))}
             {!log.isPending && filtered.length === 0 && (

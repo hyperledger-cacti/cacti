@@ -12,6 +12,8 @@ export default defineConfig({
     // CSP notes:
     // - `style-src 'unsafe-inline'` is required by MUI/emotion and apexcharts,
     //   which inject <style> elements at runtime.
+    // - `img-src` must accept arbitrary http(s) origins: NFT artwork in the
+    //   Ethereum browser is loaded from wherever the token metadata points.
     // - `connect-src` must accept arbitrary http(s) origins because gateway,
     //   Prometheus and Supabase endpoints are configured at runtime (per app
     //   instance / env), not known at build time.
@@ -23,7 +25,7 @@ export default defineConfig({
         "default-src 'self'; " +
         "script-src 'self'; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-        "img-src 'self' data: blob:; " +
+        "img-src 'self' data: blob: http: https:; " +
         "font-src 'self' data: https://fonts.gstatic.com; " +
         "connect-src 'self' http: https:; " +
         "object-src 'none'; " +

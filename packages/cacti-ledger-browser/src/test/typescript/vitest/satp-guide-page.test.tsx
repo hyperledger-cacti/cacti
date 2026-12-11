@@ -109,21 +109,23 @@ describe("GuidePage", () => {
     ).toBeInTheDocument();
 
     const commandTexts = containerCommandTexts();
-    expect(commandTexts[0]).toContain("docker compose --project-directory");
-    expect(commandTexts[0]).toContain("docker-compose-satp.yml up -d --build");
-    expect(commandTexts[1]).toContain("cactus-plugin-satp-hermes/healthcheck");
+    // The example gateway exits without an Ethereum network to connect to.
+    expect(commandTexts[0]).toContain("8545:8545");
+    expect(commandTexts[1]).toContain("docker compose --project-directory");
+    expect(commandTexts[1]).toContain("docker-compose-satp.yml up -d --build");
+    expect(commandTexts[2]).toContain("cactus-plugin-satp-hermes/healthcheck");
     // Step 2 shows a multi-gateway options example.
-    expect(JSON.parse(commandTexts[2])).toMatchObject({
+    expect(JSON.parse(commandTexts[3])).toMatchObject({
       gatewayUrl: expect.any(String),
       counterpartyGatewayUrl: expect.any(String),
       gateways: [expect.objectContaining({ url: expect.any(String) })],
     });
-    expect(commandTexts[3]).toContain("test:integration:docker-local");
+    expect(commandTexts[4]).toContain("test:integration:docker-local");
 
     // Every command block has a copy button.
     expect(
       screen.getAllByRole("button", { name: "copy command" }),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
   });
 
   it("copies a command block to the clipboard", async () => {
@@ -140,7 +142,7 @@ describe("GuidePage", () => {
       screen.getAllByRole("button", { name: "copy command" })[0],
     );
     expect(writeText).toHaveBeenCalledTimes(1);
-    expect(String(writeText.mock.calls[0][0])).toContain("docker compose");
+    expect(String(writeText.mock.calls[0][0])).toContain("docker run");
   });
 
   it("links to the full documentation", () => {

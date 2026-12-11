@@ -1,7 +1,8 @@
 /**
  * Tests for the session audit bundle export: the builder keeps the raw
- * gateway evidence intact (snapshots, merged claims, ordering) and the
- * download flow goes through a blob URL with the expected filename.
+ * gateway evidence intact (original data, merged claims, ordering), names
+ * its source gateway and interval, and the download fetches the full
+ * history and goes through a blob URL with the expected filename.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -13,9 +14,17 @@ import {
   AUDIT_BUNDLE_SCHEMA_VERSION,
   buildAuditBundle,
 } from "../../../main/typescript/apps/satp/audit-bundle";
-import type { SatpSessionDetail } from "../../../main/typescript/apps/satp/transform";
+import {
+  buildSessionDetail,
+  type SatpSessionDetail,
+} from "../../../main/typescript/apps/satp/transform";
 
 const NOW = Date.UTC(2026, 8, 20, 12, 0, 0);
+
+const SOURCE = {
+  gateway: { url: "http://gw.test:4010", name: "Origin" },
+  auditWindow: { startMs: 0, endMs: NOW },
+};
 
 function detail(): SatpSessionDetail {
   return {
@@ -27,6 +36,7 @@ function detail(): SatpSessionDetail {
         operation: "TRANSFER_PROPOSAL",
         timestampMs: NOW - 60_000,
         snapshot: { state: 2, lockAssertionClaim: { proof: "early" } },
+        rawData: '{"state":2,"lockAssertionClaim":{"proof":"early"}}',
       },
       {
         sequenceNumber: 2,
@@ -46,6 +56,7 @@ describe("buildAuditBundle", () => {
     const bundle = buildAuditBundle(
       detail(),
       { status: "DONE", substatus: "FINAL", startTime: "2026-09-20T11:00:00Z" },
+      SOURCE,
       NOW,
     );
 
@@ -60,7 +71,22 @@ describe("buildAuditBundle", () => {
       startTime: "2026-09-20T11:00:00Z",
     });
 
-    // Timeline order preserved with raw snapshots as the gateway wrote them.
+    // Which side of the transfer this is, and the interval it covers.
+    expect(bundle.gateway).toEqual({
+      url: "http://gw.test:4010",
+      name: "Origin",
+    });
+    expect(bundle.auditWindow).toEqual({
+      start: "1970-01-01T00:00:00.000Z",
+      end: "2026-09-20T12:00:00.000Z",
+    });
+
+    // The gateway's own data string is kept verbatim.
+    expect(bundle.timeline[0].data).toBe(
+      '{"state":2,"lockAssertionClaim":{"proof":"early"}}',
+    );
+
+    // Timeline order preserved, snapshots parsed for convenience.
     expect(bundle.timeline.map((event) => event.sequenceNumber)).toEqual([
       1, 2,
     ]);
@@ -82,11 +108,44 @@ describe("buildAuditBundle", () => {
         events: [{ sequenceNumber: 1, type: "T", operation: "" }],
       },
       undefined,
+      SOURCE,
       NOW,
     );
     expect(bundle.status).toBeUndefined();
     expect(bundle.timeline[0].timestamp).toBeUndefined();
     expect(bundle.timeline[0].snapshot).toBeUndefined();
+  });
+});
+
+describe("audit bundle evidence fidelity", () => {
+  // Beyond Number.MAX_SAFE_INTEGER: JSON.parse rounds it to ...992.
+  const PRECISE = '{"state":2,"amount":9007199254740993}';
+  const MALFORMED = '{"state":2,"truncated';
+
+  function bundleOf(data: string) {
+    return buildAuditBundle(
+      buildSessionDetail("alpha", [
+        {
+          timestamp: NOW,
+          session: { sessionId: "alpha", type: "T", sequenceNumber: 1, data },
+        },
+      ]),
+      undefined,
+      SOURCE,
+      NOW,
+    );
+  }
+
+  it("keeps numbers that JSON.parse would round", () => {
+    const [event] = bundleOf(PRECISE).timeline;
+    expect(event.data).toBe(PRECISE);
+    expect(JSON.stringify(event.snapshot)).not.toContain("9007199254740993");
+  });
+
+  it("keeps malformed session data that cannot be parsed", () => {
+    const [event] = bundleOf(MALFORMED).timeline;
+    expect(event.data).toBe(MALFORMED);
+    expect(event.snapshot).toBeUndefined();
   });
 });
 
@@ -180,6 +239,10 @@ describe("SessionDetailPage export button", () => {
     const exportButton = await screen.findByRole("button", {
       name: /export audit bundle/i,
     });
+    const viewCalls = vi.mocked(fetchAuditEntries).mock.calls;
+    // The live view only asks for a recent window ...
+    expect(viewCalls[0][1]).toBeGreaterThan(0);
+    vi.mocked(fetchAuditEntries).mockClear();
     await user.click(exportButton);
 
     await waitFor(() => expect(anchorClick).toHaveBeenCalledTimes(1));
@@ -197,6 +260,11 @@ describe("SessionDetailPage export button", () => {
     const payload = JSON.parse(blobText);
     expect(payload.schemaVersion).toBe(AUDIT_BUNDLE_SCHEMA_VERSION);
     expect(payload.sessionId).toBe("alpha");
+    // ... the export asks for the gateway's whole history and says so.
+    expect(vi.mocked(fetchAuditEntries).mock.calls[0][1]).toBe(0);
+    expect(payload.auditWindow.start).toBe("1970-01-01T00:00:00.000Z");
+    expect(payload.gateway.url).toBe("http://localhost:4010");
+    expect(payload.timeline[0].data).toBe(JSON.stringify({ state: 2 }));
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:mock");
   });
 });

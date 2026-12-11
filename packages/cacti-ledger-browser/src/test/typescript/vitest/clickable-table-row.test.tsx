@@ -1,84 +1,92 @@
 /**
- * Keyboard-operability tests for the shared `ClickableTableRow`: rows that
- * open a detail view on click must also be focusable and activatable with
- * Enter and Space (the sessions/messages tables navigate on row activation).
+ * Tests for the shared `ClickableTableRow` + `RowAction`: the row is a mouse
+ * target, while keyboard and screen reader users get a named link or button
+ * inside it (a focusable `<tr>` is announced as just a row).
  */
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import { ClickableTableRow } from "../../../main/typescript/components/ui/UITableListing/ClickableTableRow";
+import {
+  ClickableTableRow,
+  RowAction,
+} from "../../../main/typescript/components/ui/UITableListing/ClickableTableRow";
 
-function renderRow(onClick: () => void) {
+function Location() {
+  return <p>at {useLocation().pathname}</p>;
+}
+
+function renderRow(action: React.ReactNode, onRowClick?: () => void) {
   return render(
-    <Table>
-      <TableBody>
-        <ClickableTableRow onClick={onClick}>
-          <TableCell>row content</TableCell>
-        </ClickableTableRow>
-      </TableBody>
-    </Table>,
+    <MemoryRouter>
+      <Location />
+      <Table>
+        <TableBody>
+          <ClickableTableRow onClick={onRowClick}>
+            <TableCell>{action}</TableCell>
+            <TableCell>other cell</TableCell>
+          </ClickableTableRow>
+        </TableBody>
+      </Table>
+    </MemoryRouter>,
   );
 }
 
-describe("ClickableTableRow keyboard activation", () => {
-  it("activates with Enter", async () => {
+describe("ClickableTableRow", () => {
+  it("runs its action on a click anywhere in the row", async () => {
     const onClick = vi.fn();
-    renderRow(onClick);
-    const row = screen.getByText("row content").closest("tr");
-    expect(row).not.toBeNull();
-    row!.focus();
-    await userEvent.keyboard("{Enter}");
+    renderRow("plain", onClick);
+    await userEvent.click(screen.getByText("other cell"));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("activates with Space and does not scroll", async () => {
-    const onClick = vi.fn();
-    renderRow(onClick);
-    const row = screen.getByText("row content").closest("tr");
-    row!.focus();
-    await userEvent.keyboard(" ");
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("ignores keys that are not activation keys", async () => {
-    const onClick = vi.fn();
-    renderRow(onClick);
-    screen.getByText("row content").closest("tr")!.focus();
-    await userEvent.keyboard("{ArrowDown}");
-    await userEvent.keyboard("a");
-    expect(onClick).not.toHaveBeenCalled();
-  });
-
-  it("is focusable only when a click handler is attached", () => {
-    const { rerender } = render(
-      <Table>
-        <TableBody>
-          <ClickableTableRow>
-            <TableCell>plain</TableCell>
-          </ClickableTableRow>
-        </TableBody>
-      </Table>,
-    );
-    const plain = screen.getByText("plain").closest("tr");
-    expect(plain).toHaveAttribute("tabindex", "-1");
-
-    const onClick = vi.fn();
-    rerender(
-      <Table>
-        <TableBody>
-          <ClickableTableRow onClick={onClick}>
-            <TableCell>plain</TableCell>
-          </ClickableTableRow>
-        </TableBody>
-      </Table>,
-    );
-    expect(screen.getByText("plain").closest("tr")).toHaveAttribute(
+  it("is not a tab stop itself", () => {
+    renderRow("plain", vi.fn());
+    expect(screen.getByText("plain").closest("tr")).not.toHaveAttribute(
       "tabindex",
-      "0",
     );
+  });
+});
+
+describe("RowAction", () => {
+  it("is a button that Enter and Space activate", async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    renderRow(
+      <RowAction onClick={onAction} aria-label="Inspect message 1">
+        message
+      </RowAction>,
+      vi.fn(),
+    );
+    await user.tab();
+    expect(
+      screen.getByRole("button", { name: "Inspect message 1" }),
+    ).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onAction).toHaveBeenCalledTimes(2);
+  });
+
+  it("is a link when the row leads to a page", async () => {
+    const user = userEvent.setup();
+    renderRow(<RowAction to="/session/alpha">alpha</RowAction>, vi.fn());
+    const link = screen.getByRole("link", { name: "alpha" });
+    expect(link).toHaveAttribute("href", "/session/alpha");
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("at /session/alpha")).toBeInTheDocument();
+  });
+
+  it("does not run the row's action a second time", async () => {
+    const onRow = vi.fn();
+    const onAction = vi.fn();
+    renderRow(<RowAction onClick={onAction}>act</RowAction>, onRow);
+    await userEvent.click(screen.getByRole("button", { name: "act" }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onRow).not.toHaveBeenCalled();
   });
 });

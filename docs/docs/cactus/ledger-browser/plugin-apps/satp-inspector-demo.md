@@ -48,7 +48,7 @@ to look at, in order:
    (both sides settled, per-gateway stage/status, pick whose timeline to
    show), signature-verified proofs, value moved on each ledger, last
    transition, audit timeline and **Export audit bundle** (a
-   schema-versioned JSON with the raw gateway snapshots).
+   schema-versioned JSON with the original data of the selected gateway).
 4. **Session detail** (the failed session) — the failure analysis: failed
    stage and step, error class and SATP error code with its registry
    description, and a retry outlook. The session is seen on 1 of 2 gateways.
@@ -92,9 +92,13 @@ not a UI limitation.
 ## Demo C: a persistent real gateway
 
 The plugin's compose stack runs a persistent gateway (REST published on
-host **3012**) plus Grafana (3000) and Prometheus (9090):
+host **3012**) plus Grafana (3000) and Prometheus (9090). The gateway's
+example configuration also needs an Ethereum test network, or it does not
+start:
 
 ```sh
+docker run -d --rm --name satp-ethereum-ledger -p 127.0.0.1:8545:8545 \
+  --entrypoint anvil ghcr.io/foundry-rs/foundry:v1.5.1 --host 0.0.0.0
 docker compose --project-directory ./packages/cactus-plugin-satp-hermes \
   -f ./packages/cactus-plugin-satp-hermes/docker-compose-satp.yml up -d
 curl http://localhost:3012/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/healthcheck

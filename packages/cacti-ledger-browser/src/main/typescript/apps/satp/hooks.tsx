@@ -18,7 +18,7 @@ import { satpHealthQuery } from "./queries";
 import type { SatpAppOptions, SatpQueryOptions } from "./types";
 import { useSatpGatewayContextSafe } from "./context/GatewayContext";
 import { useSatpPolling } from "./context/PollingContext";
-import { primaryInstanceGatewayUrl } from "./gateways";
+import { normalizeGatewayUrl, primaryInstanceGatewayUrl } from "./gateways";
 
 /**
  * Suggested gateway URL (the Hermes OAPI default port). Only ever shown as a
@@ -42,7 +42,7 @@ export const SATP_APP_SETUP_GUIDE_URL =
  * a gateway manually and no request goes out until they do.
  */
 export function fallbackSatpGatewayUrl(): string {
-  return getLedgerBrowserConfig().satpGatewayUrl || "";
+  return normalizeGatewayUrl(getLedgerBrowserConfig().satpGatewayUrl ?? "");
 }
 
 /**

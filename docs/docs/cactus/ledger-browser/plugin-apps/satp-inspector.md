@@ -30,8 +30,10 @@ still uses Supabase to store the app instance configuration.)
 - Inspect a session: ordered audit timeline (by proof sequence number) with
   the full serialized session snapshot of every step, the last transition,
   plus a one-click
-  **Export audit bundle** download (self-describing JSON with the raw
-  snapshots and merged proofs) for compliance reporting.
+  **Export audit bundle** download for compliance reporting: self-describing
+  JSON with the gateway's whole audit history of the session (not just the
+  last 7 days), its original session data and merged proofs, and which
+  gateway it came from.
 - See the transfer path: sender/recipient gateways, source/destination
   ledgers, gateway public keys and the involved parties (all copyable).
 - Surface the proofs generated during a transfer: the signature-verified
@@ -58,15 +60,22 @@ still uses Supabase to store the app instance configuration.)
 
 ### Quickstart: the full local stack
 
-Prerequisites: Docker running. From the repository root:
+Prerequisites: Docker running, and the gateway's bundle built (see "Build the
+image" in the README of `packages/cactus-plugin-satp-hermes`). From the
+repository root:
 
 ```sh
+# 0. Ethereum test network for the gateway's example configuration: the
+#    gateway does not start without it
+docker run -d --rm --name satp-ethereum-ledger -p 127.0.0.1:8545:8545 \
+  --entrypoint anvil ghcr.io/foundry-rs/foundry:v1.5.1 --host 0.0.0.0
+
 # 1. SATP Hermes gateway + Grafana + Prometheus (REST on host :3012, Prometheus :9090)
 docker compose --project-directory ./packages/cactus-plugin-satp-hermes \
   -f ./packages/cactus-plugin-satp-hermes/docker-compose-satp.yml up -d --build
 curl http://localhost:3012/api/v1/@hyperledger-cacti/cactus-plugin-satp-hermes/healthcheck  # {"status":"AVAILABLE"}
 
-# 1b. Zero-config config store + example sessions (no .env needed):
+# 1b. Zero-config config store (no .env needed):
 docker compose -f tools/docker/ledger-browser-config-postgrest/docker-compose.yml up -d
 
 # 2. Frontend dev server
@@ -76,10 +85,10 @@ corepack yarn workspace @hyperledger-cacti/cacti-ledger-browser start      # -> 
 A step-by-step walkthrough of the demos (what to look at, live transfers,
 troubleshooting) lives in the [SATP Inspector demo guide](./satp-inspector-demo.md).
 
-The slim profile seeds a SATP Inspector instance with example sessions -
-the UI works out of the box. To inspect a real gateway instead, add or edit
-an app instance on the home page with `gatewayUrl` `http://localhost:3012`
-(and optionally `prometheusUrl` `http://localhost:9090`). The app also ships
+The slim profile seeds a SATP Inspector instance without gateways: open it and
+choose **Try demo mode** for a bundled example, or add the gateway at
+`http://localhost:3012`. For the Overview charts, set the instance's
+`prometheusUrl` to `http://localhost:9090`. The app also ships
 an **in-app guide** (last menu entry) with these steps, live gateway status
 and copyable commands.
 
@@ -107,7 +116,8 @@ reachable from the browser. The gateway's OAPI port defaults to `4010`. When
 using the plugin's [docker-compose-satp.yml](https://github.com/hyperledger-cacti/cacti/tree/main/packages/cactus-plugin-satp-hermes#docker),
 the REST port is published on host port `3012`.
 
-To quickly start a local gateway for development:
+To quickly start a local gateway for development (it needs the Ethereum test
+network from the quickstart above):
 
 ```shell
 cd packages/cactus-plugin-satp-hermes/
@@ -240,7 +250,7 @@ malformed shapes, prototype-pollution keys, delivery order in `index.html`).
 ### Docker deployment
 
 The package ships a production image recipe: a multi-stage `Dockerfile`
-(`node:22-alpine` builder with corepack yarn 4.13.0 and the placeholder env;
+(`node:22-alpine` builder installing from the repository's `yarn.lock`;
 `nginx:1.27-alpine` serve stage, non-root, healthcheck on `/`) plus a
 hardened `nginx.conf` enforcing the same header set as `vite preview`
 (`script-src 'self'` CSP, `nosniff`, `no-referrer`; `server_tokens off`),
@@ -249,15 +259,16 @@ with SPA fallback, gzip, immutable caching for hashed assets and
 `config.js`; retargeting is a bind-mount away:
 
 ```shell
-docker build -t cacti-ledger-browser packages/cacti-ledger-browser
+docker build -f packages/cacti-ledger-browser/Dockerfile -t cacti-ledger-browser .
 docker run --rm -p 8080:8080 \
   -v $(pwd)/config.js:/usr/share/nginx/html/config.js:ro \
   cacti-ledger-browser
 ```
 
 `docker-compose.example.yml` in the package wires the browser with a SATP
-Hermes gateway (mirroring the plugin's `docker-compose-satp.yml`) and the
-optional `grafana/otel-lgtm` observability stack. Because the app executes
+Hermes gateway (mirroring the plugin's `docker-compose-satp.yml`), the
+Ethereum test network its example configuration needs, and the optional
+`grafana/otel-lgtm` observability stack. Because the app executes
 in the user's browser - not inside the compose network - `config.js` must
 point `satpGatewayUrl`/`satpPrometheusUrl` at the stack's **host-side**
 published ports (`http://localhost:3012`, `http://localhost:9090`), not at
@@ -269,7 +280,7 @@ Verified against the served production bundle:
 
 | Backend                 | Required?         | Behavior without it                                                                                                                                                                                           |
 | ----------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Supabase (config store) | yes               | The app shows its designed full-screen **Connection Error** state - by design, since the app-instance list lives in the `gui_app_config` table. The failure is graceful (no white screen).                    |
+| Supabase (config store) | yes               | The app shell shows a dismissible **Connection Error** dialog and a banner with **Retry**; no apps are listed, as their list lives in the `gui_app_config` table.                                             |
 | SATP Hermes gateway     | for this app only | Shell, home page and the **Add Application** wizard work without any gateway. The inspector's card, status popup and session list show the designed "not reachable" states, each with a **Setup Guide** link. |
 | Prometheus              | no (optional)     | The Overview panels are hidden; session inspection keeps working.                                                                                                                                             |
 

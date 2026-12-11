@@ -2,10 +2,10 @@
  * Compliance export of one session's audit evidence: everything the
  * inspector knows about a transfer, serialized to a standalone JSON file.
  *
- * The bundle is self-describing (schema version + generatedAt) so archived
- * exports remain interpretable, and it embeds the raw audit snapshots as the
- * gateway produced them - the export is evidence, not a report, so no
- * view-model transformation is applied beyond ordering.
+ * The bundle is self-describing (schema version, creation time, source
+ * gateway and the audit interval it covers) so archived exports remain
+ * interpretable. The export is evidence, not a report: every timeline entry
+ * carries the gateway's original data string next to the parsed snapshot.
  */
 import {
   collectLatestClaims,
@@ -20,6 +20,16 @@ export interface AuditBundle {
   /** ISO 8601 creation time of the export. */
   generatedAt: string;
   sessionId: string;
+  /**
+   * The gateway this evidence comes from. Both sides of a transfer log the
+   * same session, so this is what tells two exports apart.
+   */
+  gateway: { url: string; name?: string };
+  /**
+   * The audit interval requested from the gateway (ISO 8601). What the
+   * gateway no longer stores for that interval cannot be in the bundle.
+   */
+  auditWindow: { start: string; end: string };
   status?: {
     status?: string;
     substatus?: string;
@@ -36,9 +46,21 @@ export interface AuditBundle {
     operation: string;
     /** ISO 8601 event time; omitted when the entry had none. */
     timestamp?: string;
-    /** Raw session snapshot at the time of logging, as the gateway wrote it. */
+    /**
+     * Session data exactly as the gateway logged it (a JSON string, kept
+     * verbatim: it may be malformed or hold numbers JSON.parse would round).
+     */
+    data?: string;
+    /** `data` parsed for convenience; absent when it is not a JSON object. */
     snapshot?: unknown;
   }>;
+}
+
+/** Where the exported evidence comes from. */
+export interface AuditBundleSource {
+  gateway: { url: string; name?: string };
+  /** Audit interval requested from the gateway, epoch milliseconds. */
+  auditWindow: { startMs: number; endMs: number };
 }
 
 /**
@@ -47,13 +69,19 @@ export interface AuditBundle {
  */
 export function buildAuditBundle(
   detail: SatpSessionDetail,
-  status?: SatpStatusInput,
+  status: SatpStatusInput | undefined,
+  source: AuditBundleSource,
   nowMs: number = Date.now(),
 ): AuditBundle {
   return {
     schemaVersion: AUDIT_BUNDLE_SCHEMA_VERSION,
     generatedAt: new Date(nowMs).toISOString(),
     sessionId: detail.sessionId,
+    gateway: { url: source.gateway.url, name: source.gateway.name },
+    auditWindow: {
+      start: new Date(source.auditWindow.startMs).toISOString(),
+      end: new Date(source.auditWindow.endMs).toISOString(),
+    },
     status: status
       ? {
           status: status.status,
@@ -73,6 +101,7 @@ export function buildAuditBundle(
         event.timestampMs !== undefined
           ? new Date(event.timestampMs).toISOString()
           : undefined,
+      data: event.rawData,
       snapshot: event.snapshot,
     })),
   };

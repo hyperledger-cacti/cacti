@@ -7,6 +7,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import RefreshStatus from "../../../main/typescript/apps/satp/components/RefreshStatus";
+import { SatpPollingProvider } from "../../../main/typescript/apps/satp/context/PollingContext";
 
 const NOW = Date.UTC(2026, 8, 20, 12, 0, 0);
 
@@ -39,6 +40,26 @@ describe("RefreshStatus", () => {
   it("reports an in-flight refresh", () => {
     renderStatus({ isFetching: true });
     expect(screen.getByText("refreshing")).toBeInTheDocument();
+  });
+
+  it("does not claim to be live while the viewer has paused polling", () => {
+    localStorage.setItem(
+      "refresh-status-test",
+      JSON.stringify({ paused: true, intervalMs: 10_000 }),
+    );
+    render(
+      <SatpPollingProvider storageKey="refresh-status-test">
+        <RefreshStatus
+          updatedAtMs={NOW - 42_000}
+          isError={false}
+          isFetching={false}
+          nowMs={NOW}
+        />
+      </SatpPollingProvider>,
+    );
+    localStorage.removeItem("refresh-status-test");
+    expect(screen.getByText("paused")).toBeInTheDocument();
+    expect(screen.queryByText("live")).toBeNull();
   });
 
   it("handles a query that has never completed", () => {

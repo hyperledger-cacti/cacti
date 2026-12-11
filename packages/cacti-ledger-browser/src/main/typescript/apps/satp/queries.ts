@@ -39,7 +39,12 @@ import {
   type SatpSessionRow,
   type SatpStatusInput,
 } from "./transform";
-import type { SatpQueryOptions, SatpSessionProof } from "./types";
+import { fetchSessionStatuses } from "./session-statuses";
+import type {
+  SatpAuditEntry,
+  SatpQueryOptions,
+  SatpSessionProof,
+} from "./types";
 
 /** How far back the audit window queries reach by default. */
 export const AUDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -172,8 +177,13 @@ export function satpQueryKeys(gatewayUrl: string) {
     sessions: [...base, "sessions"] as const,
     session: (sessionId: string) => [...base, "session", sessionId] as const,
     proofs: (sessionId: string) => [...base, "proofs", sessionId] as const,
-    promInstant: (query: string) => [...base, "prom-instant", query] as const,
-    promRange: (query: string) => [...base, "prom-range", query] as const,
+    auditWindow: [...base, "audit-window"] as const,
+    // The metrics come from the Prometheus server, not from the gateway:
+    // instances sharing a gateway may use different servers.
+    promInstant: (prometheusUrl: string | undefined, query: string) =>
+      [...base, "prom-instant", prometheusUrl ?? "", query] as const,
+    promRange: (prometheusUrl: string | undefined, query: string) =>
+      [...base, "prom-range", prometheusUrl ?? "", query] as const,
   };
 }
 
@@ -226,15 +236,11 @@ export function satpSessionsQuery(options: SatpQueryOptions) {
         fetchAuditEntries(api, startTimestampMs, endTimestampMs),
       ]);
 
-      const statusResults = await Promise.allSettled(
-        sessionIds.map((sessionId) => fetchSessionStatus(api, sessionId)),
+      const statuses = await fetchSessionStatuses(
+        options.gatewayUrl,
+        sessionIds,
+        (sessionId) => fetchSessionStatus(api, sessionId),
       );
-      const statuses: Record<string, SatpStatusInput> = {};
-      statusResults.forEach((result, index) => {
-        if (result.status === "fulfilled") {
-          statuses[sessionIds[index]] = result.value;
-        }
-      });
 
       return buildSessionRows({ sessionIds, statuses, auditEntries });
     },
@@ -248,6 +254,45 @@ export function satpSessionsQuery(options: SatpQueryOptions) {
 }
 
 /** Audit timeline of one session plus its current status. */
+export interface SatpSessionDetailData {
+  detail: SatpSessionDetail;
+  status?: SatpStatusInput;
+}
+
+async function loadSessionDetail(
+  options: SatpQueryOptions,
+  sessionId: string,
+  startTimestampMs: number,
+  endTimestampMs: number,
+): Promise<SatpSessionDetailData> {
+  const api = createSatpAdminApi(options);
+  const auditEntries = await fetchAuditEntries(
+    api,
+    startTimestampMs,
+    endTimestampMs,
+  );
+
+  // The audit session ID may carry correlation suffixes - select the
+  // whole group matching this session.
+  const auditSessionIds = [
+    ...new Set(auditEntries.map((entry) => entry.session.sessionId)),
+  ];
+  const auditId = matchAuditSessionId(auditSessionIds, sessionId);
+  const sessionEntries = auditEntries.filter(
+    (entry) => auditId !== undefined && entry.session.sessionId === auditId,
+  );
+
+  let status: SatpStatusInput | undefined;
+  try {
+    status = await fetchSessionStatus(api, sessionId);
+  } catch {
+    // Status endpoint may not know this session - timeline is still shown.
+  }
+
+  return { detail: buildSessionDetail(sessionId, sessionEntries), status };
+}
+
+/** One session over the default audit window (live view). */
 export function satpSessionDetailQuery(
   options: SatpQueryOptions,
   sessionId: string,
@@ -255,41 +300,14 @@ export function satpSessionDetailQuery(
   const keys = satpQueryKeys(options.gatewayUrl);
   return queryOptions({
     queryKey: keys.session(sessionId),
-    queryFn: async (): Promise<{
-      detail: SatpSessionDetail;
-      status?: SatpStatusInput;
-    }> => {
-      const api = createSatpAdminApi(options);
+    queryFn: async (): Promise<SatpSessionDetailData> => {
       const endTimestampMs = Date.now();
-      const startTimestampMs = endTimestampMs - AUDIT_WINDOW_MS;
-
-      const auditEntries = await fetchAuditEntries(
-        api,
-        startTimestampMs,
+      return loadSessionDetail(
+        options,
+        sessionId,
+        endTimestampMs - AUDIT_WINDOW_MS,
         endTimestampMs,
       );
-
-      // The audit session ID may carry correlation suffixes - select the
-      // whole group matching this session.
-      const auditSessionIds = [
-        ...new Set(auditEntries.map((entry) => entry.session.sessionId)),
-      ];
-      const auditId = matchAuditSessionId(auditSessionIds, sessionId);
-      const sessionEntries = auditEntries.filter(
-        (entry) => auditId !== undefined && entry.session.sessionId === auditId,
-      );
-
-      let status: SatpStatusInput | undefined;
-      try {
-        status = await fetchSessionStatus(api, sessionId);
-      } catch {
-        // Status endpoint may not know this session - timeline is still shown.
-      }
-
-      return {
-        detail: buildSessionDetail(sessionId, sessionEntries),
-        status,
-      };
     },
     enabled: hasGateway(options),
     refetchInterval: satpLiveRefetchInterval(
@@ -298,6 +316,28 @@ export function satpSessionDetailQuery(
     ),
     retry: 1,
   });
+}
+
+/**
+ * One session over the gateway's whole audit history, for the evidence
+ * export: the live view's window would silently cut off older or
+ * long-running transfers. Returns the interval that was asked for.
+ */
+export async function fetchFullSessionHistory(
+  options: SatpQueryOptions,
+  sessionId: string,
+  nowMs: number = Date.now(),
+): Promise<
+  SatpSessionDetailData & { auditWindow: { startMs: number; endMs: number } }
+> {
+  const auditWindow = { startMs: 0, endMs: nowMs };
+  const data = await loadSessionDetail(
+    options,
+    sessionId,
+    auditWindow.startMs,
+    auditWindow.endMs,
+  );
+  return { ...data, auditWindow };
 }
 
 /**
@@ -326,7 +366,33 @@ export function satpSessionProofsQuery(
   });
 }
 
-/** Gateway / message analytics derived from one audit window fetch. */
+/**
+ * The audit window of one gateway. Every view derived from it shares this
+ * query (key and fetch) and only differs in its `select`, so mounting
+ * several of them downloads the window once per poll.
+ */
+function satpAuditWindowQuery(options: SatpQueryOptions) {
+  const keys = satpQueryKeys(options.gatewayUrl);
+  return {
+    queryKey: keys.auditWindow,
+    queryFn: async (): Promise<SatpAuditEntry[]> => {
+      const endTimestampMs = Date.now();
+      return fetchAuditEntries(
+        createSatpAdminApi(options),
+        endTimestampMs - AUDIT_WINDOW_MS,
+        endTimestampMs,
+      );
+    },
+    enabled: hasGateway(options),
+    refetchInterval: satpLiveRefetchInterval(
+      options,
+      SESSIONS_REFETCH_INTERVAL_MS,
+    ),
+    retry: 1,
+  };
+}
+
+/** Gateway / message analytics derived from the audit window. */
 export interface SatpAnalytics {
   gatewayStats: SatpGatewayStat[];
   pairStats: SatpGatewayPairStat[];
@@ -335,55 +401,31 @@ export interface SatpAnalytics {
   localGatewayIds: string[];
 }
 
+// Module-level (stable) `select` functions: react-query then reruns them
+// only when the entries change, not on every render.
+function selectAnalytics(auditEntries: SatpAuditEntry[]): SatpAnalytics {
+  return {
+    gatewayStats: buildGatewayStats(auditEntries),
+    pairStats: buildGatewayPairStats(auditEntries),
+    messageTypeStats: buildMessageTypeStats(auditEntries),
+    localGatewayIds: deriveLocalGatewayIds(auditEntries),
+  };
+}
+
 export function satpAnalyticsQuery(options: SatpQueryOptions) {
-  const keys = satpQueryKeys(options.gatewayUrl);
   return queryOptions({
-    queryKey: [...keys.all, "analytics"] as const,
-    queryFn: async (): Promise<SatpAnalytics> => {
-      const api = createSatpAdminApi(options);
-      const endTimestampMs = Date.now();
-      const auditEntries = await fetchAuditEntries(
-        api,
-        endTimestampMs - AUDIT_WINDOW_MS,
-        endTimestampMs,
-      );
-      return {
-        gatewayStats: buildGatewayStats(auditEntries),
-        pairStats: buildGatewayPairStats(auditEntries),
-        messageTypeStats: buildMessageTypeStats(auditEntries),
-        localGatewayIds: deriveLocalGatewayIds(auditEntries),
-      };
-    },
-    enabled: hasGateway(options),
-    refetchInterval: satpLiveRefetchInterval(
-      options,
-      SESSIONS_REFETCH_INTERVAL_MS,
-    ),
-    retry: 1,
+    ...satpAuditWindowQuery(options),
+    select: selectAnalytics,
   });
 }
 
 /** Flattened cross-session message log (newest first). */
 export function satpMessageLogQuery(options: SatpQueryOptions) {
-  const keys = satpQueryKeys(options.gatewayUrl);
   return queryOptions({
-    queryKey: [...keys.all, "message-log"] as const,
-    queryFn: async (): Promise<SatpMessageLogEntry[]> => {
-      const api = createSatpAdminApi(options);
-      const endTimestampMs = Date.now();
-      const auditEntries = await fetchAuditEntries(
-        api,
-        endTimestampMs - AUDIT_WINDOW_MS,
-        endTimestampMs,
-      );
-      return buildMessageLog(auditEntries);
-    },
-    enabled: hasGateway(options),
-    refetchInterval: satpLiveRefetchInterval(
-      options,
-      SESSIONS_REFETCH_INTERVAL_MS,
-    ),
-    retry: 1,
+    ...satpAuditWindowQuery(options),
+    select: buildMessageLog as (
+      auditEntries: SatpAuditEntry[],
+    ) => SatpMessageLogEntry[],
   });
 }
 
@@ -391,7 +433,7 @@ export function satpMessageLogQuery(options: SatpQueryOptions) {
 export function satpPromInstantQuery(options: SatpQueryOptions, query: string) {
   const keys = satpQueryKeys(options.gatewayUrl);
   return queryOptions({
-    queryKey: keys.promInstant(query),
+    queryKey: keys.promInstant(options.prometheusUrl, query),
     queryFn: async (): Promise<number | null> => {
       if (!options.prometheusUrl) {
         return null;
@@ -416,7 +458,10 @@ export function satpPromRangeQuery(
 ) {
   const keys = satpQueryKeys(options.gatewayUrl);
   return queryOptions({
-    queryKey: [...keys.promRange(query), rangeParams] as const,
+    queryKey: [
+      ...keys.promRange(options.prometheusUrl, query),
+      rangeParams,
+    ] as const,
     queryFn: async (): Promise<PromRangeSeries[]> => {
       if (!options.prometheusUrl || !rangeParams) {
         return [];
