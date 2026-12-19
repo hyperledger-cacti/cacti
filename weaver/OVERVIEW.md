@@ -178,9 +178,9 @@ For more details on the various architectural components, building blocks, and c
 
 ## Articles
 
-1. Venkatraman Ramakrishna and Vinayaka Pandit, DLT Interoperability: Why, How, and Weaver LinkedIn blog. [Part 1](https://www.linkedin.com/pulse/dlt-interoperability-why-how-weaver-part-1-vinayaka-pandit/), [Part 2](https://www.linkedin.com/pulse/dlt-interoperability-why-how-weaver-part-2-vinayaka-pandit/) _LinkedIn_
-1. Venkatraman Ramakrishna and Vinayaka Pandit, [Making permissioned blockchains interoperable with Weaver](https://www.ibm.com/blogs/blockchain/2021/07/making-permissioned-blockchains-interoperable-with-weaver/), _Blockchain Pulse: IBM Blockchain Blog_
-1. Venkatraman Ramakrishna, [Meet Weaver, one of the new Hyperledger Labs taking on cross-chain and off-chain operations](https://www.hyperledger.org/blog/2021/06/09/meet-weaver-one-the-new-hyperledger-labs-projects-taking-on-cross-chain-and-off-chain-operations), _Hyperledger Global Forum 2021 Blog_
+1. Venkatraman Ramakrishna and Vinayaka Pandit, DLT Interoperability: Why, How, and Weaver, LinkedIn blog. [Part 1](https://www.linkedin.com/pulse/dlt-interoperability-why-how-weaver-part-1-vinayaka-pandit/), [Part 2](https://www.linkedin.com/pulse/dlt-interoperability-why-how-weaver-part-2-vinayaka-pandit/) _LinkedIn_
+1. Venkatraman Ramakrishna and Vinayaka Pandit, [Making permissioned blockchains interoperable with Weaver](https://www.ibm.com/blogs/blockchain/2021/07/making-permissioned-blockchains-interoperable-with-weaver/), _Blockchain Pulse: IBM Blockchain Blog_ (*Note*: the original article has been retired, but an archived version can be viewed [here](https://web.archive.org/web/20221122014147/https://www.ibm.com/blogs/blockchain/2021/07/making-permissioned-blockchains-interoperable-with-weaver/).)
+1. Venkatraman Ramakrishna, [Meet Weaver, one of the new Hyperledger Labs taking on cross-chain and off-chain operations](https://www.lfdecentralizedtrust.org/blog/2021/06/09/meet-weaver-one-the-new-hyperledger-labs-projects-taking-on-cross-chain-and-off-chain-operations), _Hyperledger Global Forum 2021 Blog_
 1. Dileban Karunamoorthy and Ermyas Abebe, [On the Interoperability of Distributed Ledgers](https://medium.com/thinkdecentralized/on-the-interoperability-of-distributed-ledgers-15f584b79808), _Medium.com_
 
 ## Presentations
@@ -199,6 +199,7 @@ For more details on the various architectural components, building blocks, and c
 
 ## Peer-Reviewed Research Publications
 
+1. Angelo De Caro, Kaoutar Elkhiyaoui, Sandeep Nishad, Sikhar Patranabis, Venkatraman Ramakrishna, [Distributed Broadcast Encryption for Confidential Interoperability across Private Blockchains](https://eprint.iacr.org/2025/2237) _NDSS 2026_
 1. Bishakh Chandra Ghosh, Sikhar Patranabis, Dhinakaran Vinayagamurthy, Venkatraman Ramakrishna, Krishnasuri Narayanam, Sandip Chakraborty, [Private Certifier Intersection](https://eprint.iacr.org/2022/1302.pdf) _NDSS 2023_
 1. Krishnasuri Narayanam, Venkatraman Ramakrishna, Dhinakaran Vinayagamurthy, Sandeep Nishad, [Generalized HTLC for Cross-Chain Swapping of Multiple Assets with Co-Ownerships](https://arxiv.org/pdf/2202.12855.pdf) _AFT 2022_ 
 1. Bishakh Chandra Ghosh, Dhinakaran Vinayagamurthy, Venkatraman Ramakrishna, Krishnasuri Narayanam, Sandip Chakraborty, [Privacy-Preserving Negotiation of Common Trust Anchors Across Blockchain Networks](https://ieeexplore.ieee.org/document/9805532) _ICBC 2022_

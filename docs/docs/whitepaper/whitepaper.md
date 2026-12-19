@@ -118,7 +118,7 @@ blockchain community, and its priorities reflected enterprise concerns: clear
 API contracts, stable versioning, security by default.
 
 **The Weaver Lab** is an academically grounded interoperability research
-project created by IBM Research. Weaver's architecture centred on a relay network: off-chain servers
+project created by IBM Research [^pandit2022interop1] [^pandit2022interop2]. Weaver's architecture centred on a relay network: off-chain servers
 that passed signed proof requests between DLT networks, together with
 Interoperation Identity Network (IIN) agents that maintained decentralised
 membership and identity state. Weaver's differentiators were its strong
@@ -339,7 +339,7 @@ The key components of the Weaver stack are:
 - **IIN Agents** (Interoperation Identity Network): agents that maintain
   verifiable membership and public key state for each network and relay.
   IIN agents form a decentralised identity layer that prevents Sybil attacks
-  on the relay membership set.
+  on the relay membership set [^ghosh2021icbc] [^ghosh2022icbc] [^ghosh2023ndss].
 - **Interoperation contracts / chaincode**: on-chain logic that verifies
   incoming proof claims against the network's verification policy and executes
   the resulting state transitions.
@@ -999,6 +999,65 @@ configurations for running a full SATP gateway pair on local Hardhat EVM
 networks, making it accessible to developers without access to enterprise
 ledger infrastructure.
 
+## CBDC DvP Scenarios
+
+Cacti can play a key enabling role in scenarios that lie in the intersection of
+Defi (decentralized finance) and CBDC. A common scenario pattern involves the
+trading of financial securities, e.g., bonds, or a *delivery-vs-payment* (DvP)
+spanning two distributed ledgers. In the canonical use case, tokenized securities
+are managed on one DLT network in which a Treasury (as bond issuer) and several
+commercial banks participate. Tokenized currency, in the form of retail CBDC, is
+managed on a separate DLT network where commercial banks and possibly a central
+(or reserve) bank participate. A DvP settlement requires the fulfilment of an atomic
+exchange across both networks—a security transferred from one bank to another in
+the first network, and the simultaneous transfer of CBDC units from the bank
+receiving the security to the bank transferring the security in the second network.
+
+Such exchanges, either in the basic form described here or in more complex forms
+[^narayanam2022aft], lie at the heart of decentralized commerce. The use case pattern
+corresponds exactly with the asset exchange interoperability mode for which Cacti
+provides building blocks and protocols. For a more fleshed out example scenario,
+refer to the [Cacti documentation](https://hyperledger-cacti.github.io/cacti/latest/weaver/user-stories/financial-markets/).
+Another version of this scenario is also part of the IETF SATP Use Cases document [^satpusecases].
+A real-world implementation is [described later in this section](#sec-real-world-usage-digeuro).
+
+## Trade Finance
+
+International trade involves a set of complex processes, involving different
+stakeholders who must navigate diverse financial and regulatory environments
+and manage risks posed by potentially unreliable counterparties. Specific
+processes that were identified as benefiting from distributed ledgers and
+smart contracts in the early days of blockchains were *trade finance* and
+*supply chain logistics*. In its most simplified form, a cross-border trade
+invlolves an exporter, an importer, and their respective banks. The exporter
+delivers a shipment of goods to the importer in exchange for payment. With the
+advent of DLTs, networks like [Trade Lens](www.maersk.com/~/media_sc9/maersk/local-information/files/west-central-asia/india/tradelens-solution-brief.pdf) were built to manage supply chain
+logistics, on which networks and carriers can record their transactions, including
+records of shipping documentation, like bills of lading (B/L). Correspondingly,
+networks like [We.Trade](https://www.ibm.com/case-studies/wetrade-blockchain-fintech-trade-finance) and [Marco Polo](https://www.tradefinanceglobal.com/posts/marco-polo-network-successfully-completes-largest-blockchain-open-account-trade-finance-trial-on-r3s-corda-platform/) were built to manage trade finance whereby
+importers' banks could promise payment to exporters' banks using financial
+instruments like letters of credit (L/C).
+
+It was soon observed that trade logistics and finance were linked, and could
+not remain siloed in different ledgers and networks. To fulfil a payment obligation
+in the trade finance network as per an L/C, it was necessary to obtain a valid
+B/L proving that a shipment had occurred. Correspondingly, fulfilment of a
+shipment may also require knowledge of the existence of an L/C. Hence interoperability
+between trade finance and logistics networks is necessary to ensure trade integrity.
+Cacti's data sharing interoperability mode corresponds to this requirement—a trade
+finance network can share an L/C with a logistics network, which in turn can share
+a B/L with the trade finance network. Refer to [Cacti documentation](https://hyperledger-cacti.github.io/cacti/latest/weaver/user-stories/global-trade/#trade-finance-network)
+for details and extensions of this process. Other versions and extensions of this
+scenario are also part of the IETF SATP Use Cases document [^satpusecases].
+
+An implementation of data sharing between scaled-down trade finance and logistics
+networks was described in [^abebe2019middleware] using code that eventually morphed into the
+Weaver Lab, which made its way [into Cacti](https://www.lfdecentralizedtrust.org/blog/2022/11/07/introducing-hyperledger-cacti-a-multi-faceted-pluggable-interoperability-framework) in 2022.
+A trade logistics network built on Fabric interoperating with two different
+trade finance networks, one built on Fabric and another built on Corda, using
+Cacti, was demonstrated in the Reserve Bank (of India) Innovation Hub
+[Interoperable DLT POC Workshop](https://x.com/rbinnovationhub/status/1532664128245878784) [^rbih2022report] [^rbih2022whitepaper].
+
 ## SATP Demo Scenarios
 
 The [`cacti-demos`](https://github.com/hyperledger-cacti/cacti-demos)
@@ -1019,6 +1078,45 @@ repository packages four SATP demonstration scenarios:
 Each scenario ships with automated setup scripts, pre-funded test accounts,
 and end-to-end smoke tests. They serve both as developer tutorials and as
 system-level integration tests for the gateway codebase.
+
+## Real World Usage {#sec-real-world-usage}
+
+### Project Samara {#sec-real-world-usage-samara}
+
+Project Samara was a pilot program for bond lifecycle management using
+distributed ledgers and associated interoperability technologies. Launched
+by a consortium of banks in Canada, it resulted in the issuance of "Canada's
+first tokenized bond on DLT, with payments settled in wholesale central bank
+deposits" (see [Bank of Canada press release](https://www.bankofcanada.ca/2026/03/bank-canada-export-development-canada-rbc-td-successfully-complete-bond-issuance-experiment-distributed-ledger-technology/).
+It was launched in 2022 as a collaboration by the Bank of Canada (BoC),
+the Royal Bank of Canada (RBC), the Toronto Dominion (TD) Bank Group, and
+Export Development Canada (EDC), which formed a business consortium.
+The Samara Platform that was produced by this project consisted
+of an asset ledger that maintained tokenized bonds and a cash ledger that
+maintained tokenized wholesale CBDC [^boc2022samarapaper]. Both ledgers were built on Fabric, and
+Cacti's modules and protocols for asset exchange and data sharing ensured
+interoperability. The primary use case demonstrated was DvP—whereby a bond was
+"sold" on the asset ledger in exchange for currency on the cash ledger, using
+cross-ledger atomic settlement protocol fulfilled using Weaver's asset exchange
+and event-based state communication features.
+
+### Digital Euro Experimental PoC {#sec-real-world-usage-digeuro}
+
+Weaver components and protocols for asset exchange (based on HTLC), for Fabric and
+Corda DLTs, were used in a [proof-of-concept CBDC system](https://www.finextra.com/newsarticle/39417/banque-de-france-demos-ledger-interoperability-in-cbdc-trials)
+started by the Banque de France (BdF) and HSBC using IBM as the technology partner
+in 2021. This system was built as an experiment, which was part of a multi-pronged
+program to [explore the potential](https://newsroom.ibm.com/2021-12-16-HSBC-And-IBM-Successfully-Design-And-Test-Interoperable-Multi-Ledger-Central-Bank-Digital-Currency,-Securities-And-Foreign-Exchange-Settlement-Capability)
+of the digital Euro, and it was later [demonstrated](https://hgf22.sched.com/event/14H5y/workshop-moving-central-bank-digital-currency-from-conception-to-reality-with-hyperledger-technologies-elli-androulaki-angelo-de-caro-dhinakaran-vinayagamurthy-ibm-nicolas-de-labarre-banque-de-france-joris-huynh-mathilde-ffrench-ibm-consultin)
+in the Hyperledger Global Forum in Dublin, Ireland, in September 2022.
+
+### Casper Labs {#sec-real-world-usage-casper}
+
+In a live demonstration at [Blockchain Hub Davos 2022](https://www.cvlabs.com/blog-posts/blockchain-hub-davos-day-2-key-highlights-and-insights),
+IBM and CasperLabs executed an atomic cross-chain swap of both fungible and
+non-fungible tokens (NFTs) between a Hyperledger Fabric permissioned network and
+the public Casper blockchain using Weaver components. This was also later
+presented at the [Hyperledger Global Forum in 2022](https://hgf22.sched.com/event/19oTT/bof-hybrid-networks-the-new-reality-interoperability-between-permissioned-and-public-chains-to-drive-web-3-adoption-shyam-nagarajan-ibm-danno-ferrin-swirlds-labs-medha-parlikar-casperlabs?iframe=yes&w=100%&sidebar=yes&bg=no).
 
 # Positioning Alongside Other Interoperability Systems {#sec-comparison}
 
@@ -1056,6 +1154,27 @@ attack taxonomy that informs this model—is provided in [^augusto2024sok].
 | **Denial of service** | Flood of API requests exhausts resources | Rate limiting at the API server level; connector-level circuit breakers |
 | **Elevation of privilege** | Plugin registers endpoints that bypass auth | Plugin interface enforces per-endpoint auth policies; plugin identity checked at mount time |
 
+The Weaver subsystem has a separate and distinct threat model that governs
+the data sharing interoperability mode. In the generic protocol described in
+the [Weaver RFCs](https://github.com/hyperledger-cacti/cacti/blob/main/weaver/rfcs/protocols/data-sharing/generic.md),
+ledger state (or [view](https://github.com/hyperledger-cacti/cacti/blob/main/weaver/rfcs/models/ledger/views.md) [^abebe2021icbc])
+requests are triggered by clients in destination
+networks, and messages in the request-response protocol are passed into and
+across networks by Weaver relays. The *interoperation modules*, or Weaver
+smart contracts operating on the respective ledgers (supplying views at one
+end and validating views at the other [^abebe2019middleware]), form the trusted base for the protocol
+as they are subject to the respective networks' consensus mechanisms. But the
+intermediate units, namely the requesting client and the pair of relays, are not
+trusted for integrity; i.e., it is assumed that these units may tamper with
+view data. The relays are further not trusted fro confidentiality either; i.e.,
+it is assumed that they can leak (or exfiltrate) private view data to unauthorized
+external parties. Safeguards against these threats are built into the data sharing
+protocol, as described in a [Weaver RFC](https://github.com/hyperledger-cacti/cacti/blob/main/weaver/rfcs/models/security/confidentiality.md).
+
+(*Note*: a stronger threat model was described in a recent NDSS '26 paper [^decaro2026ndss]
+whereby the client is also not trusted to maintain confidentiality. Correspondingly,
+a stronger end-to-end data sharing mechanism is presented in this paper to mitigate
+this additional threat.)
 
 ## Security Reporting
 
@@ -1098,7 +1217,7 @@ systematic literature surveys of the blockchain interoperability space
 [^belchior2021survey][^belchior2024history]; formal performance and reliability
 modelling of cross-chain protocols [^belchior2023hephaestus]; systematic
 security and privacy analysis [^augusto2024sok]; cross-chain views
-[^augusto2024bungee]; and CBDC bridging applications [^augusto2023cbdc].
+[^augusto2024bungee] [^abebe2021icbc]; and CBDC bridging applications [^augusto2023cbdc].
 
 ## IETF Participation
 
@@ -1281,3 +1400,27 @@ Citations follow author-year keys. Full BibTeX is preserved in the project's `in
 [^belchior2021recovery]: Belchior, R.; Hargreaves, T.; Correia, M. "Crash Recovery Mechanism for Blockchain Gateways." IETF Internet Draft `draft-belchior-blockchain-gateway-recovery`, 2021. <https://datatracker.ietf.org/doc/draft-belchior-blockchain-gateway-recovery/>.
 
 [^cactus2019whitepaper]: Hyperledger Cactus Contributors. "Hyperledger Cactus Whitepaper." Hyperledger Foundation, 2019. <https://github.com/hyperledger-cacti/cacti/blob/main/whitepaper/whitepaper.md>.
+
+[^abebe2019middleware]: Abebe, E.; Behl, D.; Govindarajan, C.; Hu, Y.; Karunamoorthy, D.; Novotny, P.; Pandit, V.; Ramakrishna, V.; Vecchiola, C. "Enabling Enterprise Blockchain Interoperability with Trusted Data Transfer." *ACM Middleware '19 Industry Track*, 2019. doi:[10.1145/3366626.3368129](https://doi.org/10.1145/3366626.3368129).
+
+[^abebe2021icbc]: Abebe, E.; Hu, Y.; Irvin, A.; Karunamoorthy, D.; Pandit, V.; Ramakrishna, V.; Yu, J. "Verifiable Observation of Permissioned Ledgers." *2021 IEEE International Conference on Blockchain and Cryptocurrency (ICBC)*, 2021. doi:[10.1109/ICBC51069.2021.9461152](https://doi.org/10.1109/ICBC51069.2021.9461152).
+
+[^decaro2026ndss]: De Caro, A.; Elkhiyaoui, K.; Nishad, S.; Patranabis, S.; Ramakrishna, V. "Distributed Broadcast Encryption for Confidential Interoperability across Private Blockchains." *Proceedings of the 33rd Annual Network and Distributed System Security Symposium (NDSS 2026)*, 2026. doi:[10.14722/ndss.2026.241200](https://doi.org/10.14722/ndss.2026.241200).
+
+[^narayanam2022aft] Narayanam, K.; Ramakrishna, V.; Vinayagamurthy, D.; Nishad, S. "Atomic cross-chain exchanges of shared assets." *Proceedings of the 4th ACM Conference on Advances in Financial Technologies (AFT '22)*, September 19–21, 2022, Cambridge, MA, USA. doi:[10.1145/3558535.3559786](https://doi.org/10.1145/3558535.3559786).
+
+[^rbih2022report] Reserve Bank Innovation Hub (RBIH). "Interoperable DLT PoC Closure Report." *Technical Report, Reserve Bank Innovation Hub, Bengaluru, India*, July 2022. [Online](https://rbih-website-assets.s3.ap-south-1.amazonaws.com/resources/interoperable-dlt-poc-closure-report.pdf).
+
+[^rbih2022whitepaper] Reserve Bank Innovation Hub (RBIH). "Whitepaper on Interoperable DLT Platform." *Whitepaper, Reserve Bank Innovation Hub, Bengaluru, India*, December 2022. [Online](https://rbih-website-assets.s3.ap-south-1.amazonaws.com/resources/whitepaper-on-interoperable-dlt-platform.pdf).
+
+[^boc2022samarapaper] Arora, R.; Faruqui, U.; Hendry, S.; Shah, D.; Usche, A. "Project Samara Research Paper." *Staff analytical paper 2026-8 (English)*, March 2026. [Online](https://www.bankofcanada.ca/2026/03/staff-analytical-paper-2026-8/).
+
+[^ghosh2021icbc]: Ghosh, B., C.; Ramakrishna, V.; Govindarajan, C.; Behl, D.; Karunamoorthy, D.; Abebe, E.; Chakraborty, S. "Decentralized Cross-Network Identity Management for Blockchain Interoperation." *2021 IEEE International Conference on Blockchain and Cryptocurrency (ICBC)*, 2021. doi:[10.1109/ICBC51069.2021.9461064](https://doi.org/10.1109/ICBC51069.2021.9461064).
+
+[^ghosh2022icbc]: Ghosh, B., C.; Vinayagamurthy, D.; Ramakrishna, V.; Narayanam, K.; Chakraborty, S. "Privacy-Preserving Negotiation of Common Trust Anchors Across Blockchain Networks." *2022 IEEE International Conference on Blockchain and Cryptocurrency (ICBC)*, 2022. doi:[10.1109/ICBC54727.2022.9805532](https://doi.org/10.1109/ICBC54727.2022.9805532).
+
+[^ghosh2023ndss]: Ghosh, B. C.; Patranabis, S.; Vinayagamurthy, D.; Ramakrishna, V.; Narayanam, K.; Chakraborty, S. "Private Certifier Intersection." *Proceedings of the 30th Annual Network and Distributed System Security Symposium (NDSS 2023)*, 2023. doi:[10.14722/ndss.2023.23563](https://doi.org/10.14722/ndss.2023.23563).
+
+[^pandit2022interop1]: Pandit, V.; Ramakrishna, V. "DLT Interoperability: Why, How, and Weaver (Part 1)," *LinkedIn*, May 23, 2022. [Online](https://www.linkedin.com/pulse/dlt-interoperability-why-how-weaver-part-1-vinayaka-pandit/).
+
+[^pandit2022interop2]: Pandit, V.; Ramakrishna, V. "DLT Interoperability: Why, How, and Weaver (Part 2)," *LinkedIn*, May 30, 2022. [Online](https://www.linkedin.com/pulse/dlt-interoperability-why-how-weaver-part-2-vinayaka-pandit/).
