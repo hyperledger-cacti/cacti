@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
+import { readFileSync } from "fs";
 import http from "http";
 import { AddressInfo } from "net";
+import path from "path";
 
 import { IListenOptions, Servers } from "@hyperledger-cacti/cactus-common";
 import {
@@ -14,15 +16,21 @@ import type { CantonCommand } from "../../../main/typescript/public-api";
 import {
   CantonApiClient,
   CantonApiClientOptions,
-  ICantonWalletSdk,
   PluginLedgerConnectorCanton,
 } from "../../../main/typescript/public-api";
+import { ASSET_PACKAGE_ID, type CantonSdkMock } from "../canton-test-utilities";
+
+const PACKAGE_ID = ASSET_PACKAGE_ID;
+const DAR_BASE64 = readFileSync(
+  path.join(__dirname, "../../daml/asset/cacti-canton-test-asset.dar"),
+).toString("base64");
 
 describe("Canton connector HTTP API", () => {
   const allScopes = [
     "write:canton-transactions",
     "read:canton-contracts",
     "read:canton-parties",
+    "deploy:canton-packages",
   ];
   const activeContractEntry = {
     contractEntry: {
@@ -39,13 +47,16 @@ describe("Canton connector HTTP API", () => {
       },
     },
   };
-  const sdk: ICantonWalletSdk = {
+  const sdk: CantonSdkMock = {
     ledger: {
       ledgerEnd: jest.fn(),
       internal: { submit: jest.fn() },
       acsReader: { raw: { read: jest.fn() } },
+      dar: { upload: jest.fn() },
     },
+    packages: { isVetted: jest.fn() },
     party: { list: jest.fn() },
+    updates: { read: jest.fn() },
   };
   // The connector caches the SDK, so its mocks are re-armed before each test
   // instead of being replaced; one-shot overrides cannot leak between tests.
@@ -59,6 +70,9 @@ describe("Canton connector HTTP API", () => {
       .mocked(sdk.ledger.acsReader.raw.read)
       .mockReset()
       .mockResolvedValue([activeContractEntry]);
+    jest.mocked(sdk.ledger.dar.upload).mockReset().mockResolvedValue();
+    jest.mocked(sdk.packages.isVetted).mockReset().mockResolvedValue(true);
+    jest.mocked(sdk.updates.read).mockReset().mockResolvedValue([]);
     jest
       .mocked(sdk.party.list)
       .mockReset()
@@ -120,11 +134,11 @@ describe("Canton connector HTTP API", () => {
     await Servers.shutdown(server);
   });
 
-  test("creates and caches the four REST endpoints", async () => {
+  test("creates and caches the five REST endpoints", async () => {
     const first = await connector.getOrCreateWebServices();
     const second = await connector.getOrCreateWebServices();
 
-    expect(first).toHaveLength(4);
+    expect(first).toHaveLength(5);
     expect(second).toBe(first);
     expect(first.map((endpoint) => endpoint.getPath()).sort()).toEqual(
       Object.keys(OAS.paths).sort(),
@@ -218,6 +232,49 @@ describe("Canton connector HTTP API", () => {
       expect.objectContaining({ commands: [command] }),
     );
   });
+
+  test("deploys a DAR through the REST API", async () => {
+    const { data } = await apiClient.deployDarV1({
+      darBase64: DAR_BASE64,
+      packageId: PACKAGE_ID,
+    });
+
+    expect(data).toEqual({ packageId: PACKAGE_ID });
+  });
+
+  test("answers 409 over REST when the package is not vetted after the upload", async () => {
+    jest.mocked(sdk.packages.isVetted).mockResolvedValueOnce(false);
+
+    await expect(
+      apiClient.deployDarV1({ darBase64: DAR_BASE64, packageId: PACKAGE_ID }),
+    ).rejects.toMatchObject({
+      response: {
+        status: 409,
+        data: {
+          message: expect.stringContaining(
+            `Canton package ${PACKAGE_ID} is not vetted`,
+          ),
+        },
+      },
+    });
+  });
+
+  test.each([
+    [
+      "unknown fields",
+      { darBase64: DAR_BASE64, packageId: PACKAGE_ID, darName: "x" },
+    ],
+    ["no packageId", { darBase64: DAR_BASE64 }],
+    ["a malformed packageId", { darBase64: DAR_BASE64, packageId: "abc" }],
+  ])(
+    "rejects a DAR request with %s at the OpenAPI boundary",
+    async (_, request) => {
+      await expect(
+        apiClient.deployDarV1(request as never),
+      ).rejects.toMatchObject({ response: { status: 400 } });
+      expect(sdk.ledger.dar.upload).not.toHaveBeenCalled();
+    },
+  );
 
   test("rejects an empty transaction at the OpenAPI boundary", async () => {
     await expect(
@@ -343,6 +400,14 @@ describe("Canton connector HTTP API", () => {
         apiClient.listPartiesV1({
           headers: { "x-test-scopes": "read:canton-contracts" },
         }),
+    },
+    {
+      name: "DAR deployment",
+      call: () =>
+        apiClient.deployDarV1(
+          { darBase64: DAR_BASE64, packageId: PACKAGE_ID },
+          { headers: { "x-test-scopes": "write:canton-transactions" } },
+        ),
     },
   ])("rejects an insufficient scope for the $name", async ({ call }) => {
     await expect(call()).rejects.toMatchObject({ response: { status: 403 } });
