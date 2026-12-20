@@ -1,8 +1,10 @@
 import type { Express } from "express";
 import {
   BadRequestError,
+  ConflictError,
   ForbiddenError,
   GatewayTimeoutError,
+  NotImplementedError,
   PayloadTooLargeError,
   ServiceUnavailableError,
 } from "http-errors-enhanced-cjs";
@@ -27,6 +29,8 @@ import {
   ActiveContract,
   ActiveContractInterfaceView,
   CantonCommand,
+  DeployDarRequest,
+  DeployDarResponse,
   GetActiveContractsRequest,
   GetActiveContractsResponse,
   ListPartiesResponse,
@@ -34,6 +38,8 @@ import {
   RunTransactionResponse,
 } from "./generated/openapi/typescript-axios";
 import { toCantonLedgerError } from "./canton-ledger-error";
+import { VettingQueryIncompleteError } from "./canton-wallet-sdk/package-vetting";
+import { InvalidDarError, verifyDarMainPackageId } from "./dar-main-package";
 import {
   CantonAuthConfig,
   CantonWalletSdkFactory,
@@ -41,6 +47,7 @@ import {
   ICantonWalletSdk,
   ICantonWalletSdkFactory,
 } from "./canton-wallet-sdk";
+import { DeployDarV1Endpoint } from "./web-services/deploy-dar-v1-endpoint";
 import { GetActiveContractsV1Endpoint } from "./web-services/get-active-contracts-v1-endpoint";
 import {
   GetOpenApiSpecV1Endpoint,
@@ -67,6 +74,16 @@ export const MAX_TRANSACTION_PAYLOAD_BYTES = 1024 * 1024;
 export const MAX_TRANSACTION_PAYLOAD_DEPTH = 64;
 export const DEFAULT_MAX_IN_FLIGHT_OPERATIONS = 64;
 export const MAX_IN_FLIGHT_OPERATIONS = 1024;
+export const DEFAULT_MAX_DAR_BYTES = 16 * 1024 * 1024;
+/**
+ * The Cacti API server parses JSON bodies up to 50 MB, and REST callers send
+ * the DAR base64-encoded (4/3 of its size), so 32 MiB fits through it.
+ */
+export const MAX_DAR_BYTES = 32 * 1024 * 1024;
+export const DEFAULT_MAX_CONCURRENT_DEPLOYMENTS = 2;
+export const MAX_CONCURRENT_DEPLOYMENTS = 8;
+const PACKAGE_ID_PATTERN = /^[0-9a-f]{64}$/;
+const BASE64_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/;
 
 export interface IPluginLedgerConnectorCantonOptions
   extends ICactusPluginOptions {
@@ -118,13 +135,25 @@ export interface IPluginLedgerConnectorCantonOptions
    * cannot cancel it. Requests beyond the limit fail with HTTP 503.
    */
   maxInFlightOperations?: number;
+  /**
+   * Largest decoded DAR accepted by deployContract(), in bytes. REST callers
+   * send the DAR base64-encoded, so the API server's JSON body limit must be
+   * at least 4/3 of this value.
+   */
+  maxDarBytes?: number;
+  /**
+   * Deployments that may run at once. Each holds a decoded DAR of up to
+   * maxDarBytes in memory, so further requests fail with HTTP 503 before
+   * their DAR is decoded.
+   */
+  maxConcurrentDeployments?: number;
 }
 
 export class PluginLedgerConnectorCanton
   implements
     IPluginLedgerConnector<
-      never,
-      never,
+      DeployDarRequest,
+      DeployDarResponse,
       RunTransactionRequest,
       RunTransactionResponse
     >,
@@ -143,6 +172,9 @@ export class PluginLedgerConnectorCanton
   private readonly operationTimeoutMs: number;
   private readonly maxActiveContractLimit: number;
   private readonly maxInFlightOperations: number;
+  private readonly maxDarBytes: number;
+  private readonly maxConcurrentDeployments: number;
+  private activeDeployments = 0;
   private readonly inFlightOperations = new Set<Promise<void>>();
   private isShutDown = false;
   private endpoints?: IWebServiceEndpoint[];
@@ -185,6 +217,19 @@ export class PluginLedgerConnectorCanton
       this.maxInFlightOperations,
       MAX_IN_FLIGHT_OPERATIONS,
       `${fnTag} options.maxInFlightOperations`,
+    );
+    this.maxDarBytes = options.maxDarBytes ?? DEFAULT_MAX_DAR_BYTES;
+    PluginLedgerConnectorCanton.validateIntegerOption(
+      this.maxDarBytes,
+      MAX_DAR_BYTES,
+      `${fnTag} options.maxDarBytes`,
+    );
+    this.maxConcurrentDeployments =
+      options.maxConcurrentDeployments ?? DEFAULT_MAX_CONCURRENT_DEPLOYMENTS;
+    PluginLedgerConnectorCanton.validateIntegerOption(
+      this.maxConcurrentDeployments,
+      MAX_CONCURRENT_DEPLOYMENTS,
+      `${fnTag} options.maxConcurrentDeployments`,
     );
     this.maxActiveContractLimit =
       options.maxActiveContractLimit ?? DEFAULT_MAX_ACTIVE_CONTRACT_LIMIT;
@@ -320,6 +365,7 @@ export class PluginLedgerConnectorCanton
 
     this.endpoints = [
       new RunTransactionV1Endpoint(endpointOptions),
+      new DeployDarV1Endpoint(endpointOptions),
       new GetActiveContractsV1Endpoint(endpointOptions),
       new ListPartiesV1Endpoint(endpointOptions),
       new GetOpenApiSpecV1Endpoint(openApiEndpointOptions),
@@ -327,10 +373,153 @@ export class PluginLedgerConnectorCanton
     return this.endpoints;
   }
 
-  public async deployContract(): Promise<never> {
-    throw new Error(
-      "Canton DAR deployment is not supported by this connector version.",
+  /**
+   * Uploads a DAR and confirms that this participant has vetted its main
+   * package. The caller supplies that package's ID, as the Wallet SDK's
+   * upload does, because the Ledger API upload response carries none. The ID
+   * is checked against the DAR's manifest before the upload, and vetting is
+   * checked after it, because the Wallet SDK reports success when a different
+   * package with the same name and version blocks the upload.
+   */
+  public async deployContract(
+    request: DeployDarRequest,
+  ): Promise<DeployDarResponse> {
+    const fnTag = `${this.className}#deployContract()`;
+    this.validateRequest(
+      this.isPlainObject(request),
+      `${fnTag} request must be an object`,
     );
+    const packageId = request.packageId as unknown;
+    this.validateRequest(
+      typeof packageId === "string" && PACKAGE_ID_PATTERN.test(packageId),
+      `${fnTag} request.packageId must be 64 lowercase hex characters`,
+    );
+    const synchronizerId = request.synchronizerId as unknown;
+    if (synchronizerId !== undefined) {
+      this.validateRequiredString(
+        synchronizerId,
+        `${fnTag} request.synchronizerId`,
+      );
+    }
+    // Reserve capacity before decoding, so concurrent requests cannot each
+    // hold a decoded DAR while they wait for the SDK or the upload.
+    if (this.activeDeployments >= this.maxConcurrentDeployments) {
+      throw new ServiceUnavailableError(
+        "The Canton connector has too many pending DAR deployments.",
+      );
+    }
+    this.activeDeployments++;
+    let released = false;
+    const release = (): void => {
+      if (!released) {
+        released = true;
+        this.activeDeployments--;
+      }
+    };
+    let pendingUpload: Promise<void> | undefined;
+    let uploadSettled = false;
+    try {
+      const dar = this.decodeDar(
+        request.darBase64,
+        `${fnTag} request.darBase64`,
+      );
+      try {
+        await verifyDarMainPackageId(dar, packageId as string);
+      } catch (error: unknown) {
+        if (error instanceof InvalidDarError) {
+          throw new BadRequestError(`${fnTag} ${error.message}`);
+        }
+        throw error;
+      }
+      return await this.deployDar(
+        dar,
+        packageId as string,
+        synchronizerId as string | undefined,
+        (upload) => {
+          pendingUpload = upload;
+          void upload.then(
+            () => (uploadSettled = true),
+            () => (uploadSettled = true),
+          );
+        },
+      );
+    } finally {
+      // The Wallet SDK cannot cancel an upload, so after a timeout it keeps
+      // running and holding the DAR; its slot is freed only once it settles.
+      if (pendingUpload === undefined || uploadSettled) {
+        release();
+      } else {
+        void pendingUpload.then(release, release);
+      }
+    }
+  }
+
+  private async deployDar(
+    dar: Buffer,
+    packageId: string,
+    synchronizerId: string | undefined,
+    onUploadStarted: (upload: Promise<void>) => void,
+  ): Promise<DeployDarResponse> {
+    const sdk = await this.getOrCreateWalletSdk();
+    const darApi = sdk.ledger.dar;
+    const packagesApi = sdk.packages;
+    if (darApi === undefined || packagesApi === undefined) {
+      throw new NotImplementedError(
+        "The configured Canton Wallet SDK does not support DAR deployment.",
+      );
+    }
+    // vetAllPackages = true also stops the SDK from skipping the upload when
+    // the participant already stores the package.
+    await this.withOperationTimeout(() => {
+      const upload = darApi.upload(dar, packageId, synchronizerId, true);
+      onUploadStarted(upload);
+      return upload;
+    }, "Canton DAR upload");
+    let vetted: boolean;
+    try {
+      vetted = await this.withOperationTimeout(
+        () => packagesApi.isVetted(packageId, synchronizerId),
+        "Canton package vetting query",
+      );
+    } catch (error: unknown) {
+      if (error instanceof VettingQueryIncompleteError) {
+        throw new ServiceUnavailableError(
+          `The DAR was uploaded, but ${error.message} Deploying the same DAR again is safe.`,
+        );
+      }
+      throw error;
+    }
+    if (!vetted) {
+      throw new ConflictError(
+        `Canton package ${packageId} is not vetted${
+          synchronizerId === undefined ? "" : ` on ${synchronizerId}`
+        } after the upload. A different package with the same name and version may already be vetted.`,
+      );
+    }
+    return { packageId };
+  }
+
+  /**
+   * Decodes strict, padded base64 and rejects an oversized DAR from the
+   * encoded length alone, before allocating the decoded buffer.
+   */
+  private decodeDar(value: unknown, fieldName: string): Buffer {
+    this.validateRequest(
+      this.isNonBlankString(value),
+      `${fieldName} must not be blank`,
+    );
+    const encoded = value as string;
+    const padding = encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0;
+    if ((encoded.length / 4) * 3 - padding > this.maxDarBytes) {
+      throw new PayloadTooLargeError(
+        `${fieldName} must not exceed ${this.maxDarBytes} decoded bytes`,
+      );
+    }
+    this.validateRequest(
+      encoded.length % 4 === 0 && BASE64_PATTERN.test(encoded),
+      `${fieldName} must be padded base64`,
+    );
+    return Buffer.from(encoded, "base64");
   }
 
   public async transact(
