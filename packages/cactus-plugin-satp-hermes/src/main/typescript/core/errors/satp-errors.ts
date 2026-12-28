@@ -699,7 +699,7 @@ export class GetApproveAddressError extends SATPInternalError {
  * tracking, or when clients request updates on cross-chain transfer operations.
  *
  * **Common Scenarios:**
- * - Session ID not found in session registry
+ * - Session ID not found (see {@link GetStatusSessionNotFoundError})
  * - Database connectivity issues during status lookup
  * - Session data corruption or inconsistent state
  * - Access control violations for session information
@@ -762,6 +762,31 @@ export class GetStatusError extends SATPInternalError {
       traceID,
       trace,
     );
+  }
+}
+
+/**
+ * Error thrown when the status of an unknown SATP session is requested.
+ *
+ * @description
+ * Separates a caller error (no session with the given ID) from the other
+ * reasons a status lookup can fail, so the REST API can answer 404 Not Found.
+ *
+ * **HTTP Status:** 404 Not Found - No session exists with the given ID
+ *
+ * @class GetStatusSessionNotFoundError
+ * @extends GetStatusError
+ * @see {@link GetStatusError} for other status retrieval failures
+ */
+export class GetStatusSessionNotFoundError extends GetStatusError {
+  protected errorType = SATPErrorType.SESSION_ID_NOT_FOUND;
+
+  /**
+   * @param {string} sessionID - The unknown SATP session identifier
+   */
+  constructor(sessionID: string) {
+    super(sessionID, "Session not found.");
+    this.code = 404;
   }
 }
 

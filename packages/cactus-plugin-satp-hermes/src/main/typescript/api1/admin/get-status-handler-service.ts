@@ -32,7 +32,10 @@
  * @since 0.0.3-beta
  */
 
-import { GetStatusError } from "../../core/errors/satp-errors";
+import {
+  GetStatusError,
+  GetStatusSessionNotFoundError,
+} from "../../core/errors/satp-errors";
 import {
   NetworkId,
   StatusRequest,
@@ -173,7 +176,8 @@ function getNetworkDetails(
  * @param req - Processed status request with session identifier
  * @param manager - SATP manager instance for session data access
  * @returns Promise resolving to complete status response
- * @throws GetStatusError when session is not found or invalid
+ * @throws GetStatusSessionNotFoundError when the session does not exist
+ * @throws GetStatusError when the session has no session data
  * @todo Call SATP core directly, use try-catch to propagate errors
  * @internal
  * @since 0.0.3-beta
@@ -193,7 +197,7 @@ export async function getStatusService(
 
   const session = manager.getSession(req.sessionID);
   if (!session) {
-    throw new GetStatusError(req.sessionID, " Session not found.");
+    throw new GetStatusSessionNotFoundError(req.sessionID);
   }
   let sessionData;
   if (session.hasClientSessionData()) {

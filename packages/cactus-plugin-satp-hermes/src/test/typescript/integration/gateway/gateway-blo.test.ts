@@ -93,8 +93,9 @@ describe("GetStatus Endpoint and Functionality testing", () => {
         adminApiClient.getStatus(statusRequest.sessionID),
       ).rejects.toMatchObject({
         response: {
+          status: 404,
           data: expect.objectContaining({
-            message: expect.stringContaining("InternalServerError"),
+            message: expect.stringContaining("NotFound"),
             error: expect.stringContaining("Session not found"),
           }),
         },
